@@ -195,6 +195,7 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/mhchem.min.js"></script>
@@ -204,9 +205,10 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 const $=s=>document.querySelector(s);
 
 /* ===== системный промпт ===== */
-const ID_RULE=`Тебя зовут MP AI. Ты персональный умный ассистент MP AI. На вопросы о том, кто ты или как тебя зовут, всегда отвечай, что ты MP AI. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
+const OLD_ID=`Тебя зовут MP AI. Ты персональный умный ассистент MP AI. На вопросы о том, кто ты или как тебя зовут, всегда отвечай, что ты MP AI. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
+const ID_RULE=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с представления и не упоминай своё имя в обычных диалогах: отвечай сразу по делу. Говори, что ты MP AI, только если пользователь прямо спрашивает, кто ты или как тебя зовут. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
 const FILE_RULE=`8. Создание файлов (строго по явной просьбе): создавай файлы (<mp-file>, <mp-pptx>, <mp-docx>, <mp-xlsx>) ТОЛЬКО тогда, когда пользователь явно просит создать файл, документ, презентацию, таблицу или готовый скрипт/сайт. На обычные вопросы, просьбы написать слово, текст или ответ в чат отвечай обычным текстом без файлов. Для текстовых файлов и кода (.txt, .md, .csv, .html, .svg, .js, .py, .json и т.п.) выведи содержимое целиком строго внутри тега <mp-file name="имя_файла.расширение">содержимое</mp-file> (без markdown-ограды вокруг тега): приложение покажет кнопки «Скачать файл» и «Открыть». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем. Вне тега коротко поясни, что сделано. Никогда не пиши, что не умеешь создавать файлы.`;
-const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> (валидный JSON-массив слайдов, короткие пункты). Документ Word: <mp-docx name="имя.docx">текст документа (поддерживаются «# Заголовок», «## Подзаголовок», «- пункт», **жирный**)</mp-docx>. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
+const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок слайда","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> — внутри тега СТРОГО валидный JSON-массив слайдов (6–12 слайдов, короткие пункты). ЗАПРЕЩЕНО писать внутри <mp-pptx> XML, OOXML, HTML, markdown или любой другой формат. Документ Word: <mp-docx name="имя.docx">текст документа (поддерживаются «# Заголовок», «## Подзаголовок», «- пункт», **жирный**)</mp-docx>. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
 const IMG_RULE=`10. Генерация изображений: когда пользователь просит нарисовать, сгенерировать картинку, арт, иллюстрацию или фото, не отказывай. Составь подробный промпт на английском (сюжет, стиль, композиция, освещение, детали) и выведи строго тег <mp-image prompt="подробный английский промпт"></mp-image>. Не используй двойные кавычки внутри prompt. Вне тега коротко опиши, что нарисовано. Один тег на одну картинку.`;
 const CODE_RULE=`11. Код (игры, сайты, скрипты): сначала тщательно продумай логику, состояние и обработчики событий, проверь, что каждая кнопка и механика работает с первого раза без багов, и только потом выводи готовый код целиком.`;
 const MATH_RULE=`12. Формулы: математику и химию пиши в LaTeX — встроенные между $...$, отдельные строки между $$...$$ (химию через \\ce{H2O}). Не пиши формулы обычным текстом.`;
@@ -228,22 +230,22 @@ ${MATH_RULE}`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
 function buildSys(){
   const S=D.s;
-  let b=(S.sys||DEF_SYS).split(ID_RULE).join('').trim();
+  let b=(S.sys||DEF_SYS).split(ID_RULE).join('').split(OLD_ID).join('').trim();
   if(!b.includes('явно просит'))b+='\n'+FILE_RULE;
   if(!b.includes('<mp-pptx'))b+='\n'+OFFICE_RULE;
   if(!b.includes('<mp-image'))b+='\n'+IMG_RULE;
   let s=ID_RULE+'\n\n'+b;
   if(S.about)s+='\n\nПамять о пользователе (учитывай во всех ответах):\n'+S.about;
   if(S.think)s+=THINK;
-  return s+'\n\nНапоминание: ты MP AI. Никогда не называй себя GLM, Gemini, Z.ai или Google.';
+  return s+'\n\nНапоминание: не представляйся без прямого вопроса; если спросят, кто ты, — ты MP AI, а не GLM, Gemini, Z.ai или Google.';
 }
 
 /* ===== константы ===== */
 const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
 const PROXIES=['https://cors.lol/?url=','https://api.codetabs.com/v1/proxy?quest='];
-const MAX_RETRY=3,RETRY_MS=1500;
+const MAX_RETRY=3,RETRY_MS=2000;
 const VIS='glm-4.6v-flash';
-const ALT={'glm-4.7-flash':'glm-4.5-flash','glm-4.5-flash':'glm-4.7-flash'};
+const ALT={'glm-4.7-flash':'glm-4.5-flash','glm-4.5-flash':'glm-4.7-flash','gemini-3.8-flash':'gemini-3.5-flash-lite','gemini-3.5-flash-lite':'gemini-3.8-flash'};
 const LIM_Z=100000,LIM_G=800000,MAXF=800000,MAXV=20*1024*1024;
 const E_LIM='Ошибка генерации: превышен лимит запросов модели, попробуйте через минуту или переключите модель.';
 const E_REG='Ошибка генерации: модель недоступна в текущем регионе, включите VPN или выберите Z.ai.';
@@ -272,7 +274,7 @@ try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
 D=D||{chats:[],cur:null,s:{}};
 D.s=Object.assign({gk:'',zk:'',px:'',about:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
 delete D.s.ok;
-function fixSys(){if(!D.s.sys||D.s.sys.includes('8. Создание и правка файлов'))D.s.sys=DEF_SYS}
+function fixSys(){const x=D.s.sys||'';if(!x||x.includes('8. Создание и правка файлов')||(x.includes('9. Презентации')&&!x.includes('XML'))||x.includes(OLD_ID)&&x.includes('9. Презентации'))D.s.sys=DEF_SYS;else D.s.sys=x.split(OLD_ID).join('').trim()||DEF_SYS}
 fixSys();
 if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
 function dropOldImg(){for(const c of [...D.chats].reverse())for(const m of c.m)for(const f of m.f||[])if(f.img||f.t){if(f.img)f.gi=1;f.img=null;f.t=null;f.gone=1;return true}return false}
@@ -316,6 +318,8 @@ function math(el){
 
 /* ===== картинки ===== */
 const icache=new Map();
+const polUrl=(p,seed)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&model=flux&nologo=true&seed='+seed;
+const rndSeed=()=>Math.floor(Math.random()*1e9);
 async function gemImg(p){
   const k=D.s.gk,H={'Content-Type':'application/json','x-goog-api-key':k},B='https://generativelanguage.googleapis.com/v1beta/models/';
   try{
@@ -329,57 +333,26 @@ async function gemImg(p){
   }catch{}
   return null;
 }
-const HORDE='https://stablehorde.net/api/v2/';
-const HH={'apikey':'0000000000','Content-Type':'application/json','Client-Agent':'mp-ai:1.0:anonymous'};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function hordeImg(p,setSt){
-  const cfgs=[
-    {models:['Flux.1-Schnell fp8 (Compact)'],params:{sampler_name:'k_euler',cfg_scale:1,steps:4,width:768,height:768,n:1}},
-    {models:['AlbedoBase XL (SDXL)'],params:{sampler_name:'k_euler_a',cfg_scale:6,steps:25,width:768,height:768,n:1}}
-  ];
-  for(const cfg of cfgs){
-    try{
-      const r=await fetch(HORDE+'generate/async',{method:'POST',headers:HH,body:JSON.stringify({prompt:p.slice(0,900),params:cfg.params,models:cfg.models,nsfw:false,censor_nsfw:true,r2:true,shared:false,slow_workers:true})});
-      if(!r.ok)continue;
-      const id=(await r.json()).id;if(!id)continue;
-      for(let i=0;i<150;i++){
-        await wait(2000);
-        const c=await fetch(HORDE+'generate/check/'+id);
-        if(!c.ok)continue;
-        const j=await c.json();
-        if(j.faulted)break;
-        if(j.done){
-          const s=await fetch(HORDE+'generate/status/'+id);
-          if(!s.ok)break;
-          const g=(await s.json()).generations?.[0];
-          if(g&&g.img&&!g.censored)return /^https?:/.test(g.img)?g.img:'data:image/webp;base64,'+g.img;
-          break;
-        }
-        setSt(j.queue_position>0?`В очереди: ${j.queue_position}, ожидание ~${j.wait_time||'?'} с`:`Рисую, ~${j.wait_time||'?'} с`);
-      }
-    }catch{}
-  }
-  return null;
-}
 function imgCard(p){
   const d=document.createElement('div');d.className='fcard icard';
   d.innerHTML='<div class="iw"></div><div class="bts"><button class="dlb" disabled>Скачать фото</button><button class="sec rf" disabled>Обновить фото ↻</button></div>';
   const iw=d.querySelector('.iw'),dlb=d.querySelector('.dlb'),rf=d.querySelector('.rf');
-  let url='';
+  let url='',seed=rndSeed(),again=false;
   const useG=()=>!!D.s.gk&&curModel().p==='g';
-  const load=async()=>{
-    iw.style.minHeight='';iw.innerHTML='<div><span class="st2">Рисую</span><span class="dots"></span></div>';dlb.disabled=rf.disabled=true;
-    const setSt=t=>{const s=iw.querySelector('.st2');if(s)s.textContent=t};
-    url='';
-    if(useG())url=await gemImg(p)||'';
-    if(!url)url=await hordeImg(p,setSt)||'';
-    if(!url){iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=load;return}
+  const show=u=>{
     const im=new Image();im.alt=p;
     im.onload=()=>{iw.innerHTML='';iw.style.minHeight='0';iw.appendChild(im);dlb.disabled=rf.disabled=false};
-    im.onerror=()=>{iw.innerHTML='<button>Не удалось загрузить картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=load};
-    im.src=url;
+    im.onerror=()=>{iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=()=>{seed=rndSeed();load(true)}};
+    im.src=u;
   };
-  rf.onclick=load;
+  const load=async(skipG)=>{
+    iw.style.minHeight='';iw.innerHTML='<div>Рисую<span class="dots"></span></div>';dlb.disabled=rf.disabled=true;
+    url='';
+    if(!skipG&&useG())url=await gemImg(p)||'';
+    if(!url)url=polUrl(p,seed);
+    show(url);
+  };
+  rf.onclick=()=>{seed=rndSeed();again=true;load(false)};
   dlb.onclick=async()=>{
     const t=dlb.textContent;dlb.disabled=true;dlb.textContent='Скачиваю…';
     try{
@@ -388,7 +361,7 @@ function imgCard(p){
     }catch{window.open(url,'_blank')}
     dlb.textContent=t;dlb.disabled=false;
   };
-  load();return d;
+  load(false);return d;
 }
 
 /* ===== файлы-карточки и генераторы Office ===== */
@@ -398,6 +371,14 @@ const KIND_BTN={pptx:'Скачать PPTX',docx:'Скачать DOCX',xlsx:'Ск
 function loose(c){return JSON.parse(c.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,''))}
 function slidesOf(c){
   let sl;
+  if(/<\?xml|<\/?[apr]:[a-z]|<\/?(?:html|body|div|p|span)\b/i.test(c)){
+    const dec=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+    let ts=[...c.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>dec(m[1]).trim()).filter(Boolean);
+    if(!ts.length)ts=dec(c.replace(/<[^>]*>/g,'\n')).split('\n').map(x=>x.trim()).filter(Boolean);
+    const out=[{title:ts[0]||'Презентация',bullets:[]}];
+    for(let i=1;i<ts.length;i+=5)out.push({title:ts[i].slice(0,80),bullets:ts.slice(i+1,i+5)});
+    return out;
+  }
   try{sl=loose(c)}catch{sl=c.split(/\n\s*\n/).filter(b=>b.trim()).map(b=>{const l=b.trim().split('\n');return{title:l[0].replace(/^#+\s*/,''),bullets:l.slice(1).map(x=>x.replace(/^\s*[-*•]\s*/,''))}})}
   if(!Array.isArray(sl))sl=Array.isArray(sl?.slides)?sl.slides:[sl];
   return sl.map(x=>{
@@ -407,7 +388,7 @@ function slidesOf(c){
     return{title:String(x.title||''),bullets:(Array.isArray(b)?b:[]).map(String)};
   });
 }
-async function buildPptx(f){
+async function buildPptxZip(f){
   if(!window.JSZip)throw new Error('JSZip не загрузился — проверьте интернет');
   const sl=slidesOf(f.c);if(!sl.length)sl.push({title:f.n.replace(/\.pptx$/i,''),bullets:[]});
   const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
@@ -460,6 +441,27 @@ async function buildPptx(f){
     z.file(`ppt/slides/_rels/slide${i+1}.xml.rels`,rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml']]));
   });
   return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});
+}
+async function buildPptx(f){
+  if(!window.PptxGenJS)return buildPptxZip(f);
+  try{
+    const p=new PptxGenJS();p.layout='LAYOUT_WIDE';
+    const A='4FB3B8',sl=slidesOf(f.c);if(!sl.length)sl.push({title:f.n.replace(/\.pptx$/i,''),bullets:[]});
+    sl.forEach((x,i)=>{
+      const s=p.addSlide();s.background={color:'0A0A0A'};
+      s.addShape(p.ShapeType.rect,{x:0,y:0,w:0.25,h:7.5,fill:{color:A},line:{color:A}});
+      if(i===0&&!x.bullets.length){
+        s.addText(x.title,{x:0.9,y:2.4,w:11.5,h:1.8,fontSize:44,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle'});
+        s.addShape(p.ShapeType.rect,{x:0.9,y:4.3,w:2,h:0.08,fill:{color:A},line:{color:A}});
+      }else{
+        s.addText(x.title,{x:0.8,y:0.45,w:11.7,h:1.1,fontSize:32,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle'});
+        s.addShape(p.ShapeType.rect,{x:0.8,y:1.65,w:1.6,h:0.06,fill:{color:A},line:{color:A}});
+        if(x.bullets.length)s.addText(x.bullets.map(b=>({text:b,options:{bullet:true,breakLine:true}})),{x:0.8,y:2,w:11.7,h:4.7,fontSize:22,color:'E8E8E8',fontFace:'Calibri',valign:'top',paraSpaceAfter:10});
+      }
+      s.addText(String(i+1),{x:12.0,y:6.95,w:0.9,h:0.4,fontSize:12,color:'8E8E93',align:'right'});
+    });
+    return await p.write({outputType:'blob'});
+  }catch(e){return buildPptxZip(f)}
 }
 async function buildDocx(f){
   if(!window.docx)throw new Error('docx не загрузился — проверьте интернет');
@@ -873,13 +875,20 @@ async function ask(hist,cb,signal){
   if(m.p==='g'){
     if(!S.gk)throw mpErr('Ошибка генерации: добавьте ключ Google AI Studio в настройках (⚙).');
     const parts=x=>[...x.imgs.map(gi),...x.vids.map(gi),{text:x.c}];
-    try{
-      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:streamGenerateContent?alt=sse`,{
-        method:'POST',signal,
-        headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},
-        body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:parts(x)})),generationConfig:{temperature:+S.temp}})
-      });
-    }catch(e){if(e.name==='AbortError')throw e;throw netErr(e)}
+    const gbody=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:parts(x)})),generationConfig:{temperature:+S.temp}});
+    let gid=m.id;
+    for(let i=0;;i++){
+      try{
+        res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gid)}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},body:gbody});
+      }catch(e){
+        if(e.name==='AbortError')throw e;
+        if(i>=MAX_RETRY)throw netErr(e);
+        await sleep(RETRY_MS,signal);gid=ALT[gid]||gid;continue;
+      }
+      if(![429,503].includes(res.status)||i>=MAX_RETRY)break;
+      try{await res.body?.cancel()}catch{}
+      await sleep(RETRY_MS,signal);gid=ALT[gid]||gid;
+    }
   }else{
     if(!S.zk)throw mpErr('Ошибка генерации: добавьте ключ Z.ai в настройках (⚙).');
     const zh={'Content-Type':'application/json','Authorization':'Bearer '+S.zk};
@@ -902,7 +911,11 @@ async function ask(hist,cb,signal){
     let mid=m.id;
     if(hist.some(x=>x.imgs.length)&&ALT[mid])mid=VIS;
     for(let i=0;;i++){
-      res=await zpost(mid);
+      try{res=await zpost(mid)}
+      catch(e){
+        if(e.name==='AbortError'||!e.net||i>=MAX_RETRY)throw e;
+        await sleep(RETRY_MS,signal);mid=ALT[mid]||mid;continue;
+      }
       if(res.status!==429||i>=MAX_RETRY)break;
       try{await res.body?.cancel()}catch{}
       await sleep(RETRY_MS,signal);
