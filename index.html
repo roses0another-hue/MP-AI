@@ -126,9 +126,17 @@ const THINK=`\n\nРежим глубокого анализа: сначала п
 const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
 const CORS_PROXY='https://corsproxy.io/?';
 const USE_PROXY_FALLBACK=true;
+const MAX_RETRY=3,RETRY_MS=1500;
+const ALT={'glm-4.7-flash':'glm-4.5-flash','glm-4.5-flash':'glm-4.7-flash'};
+const sleep=(ms,sig)=>new Promise((res,rej)=>{
+  if(sig.aborted)return rej(new DOMException('Aborted','AbortError'));
+  const ab=()=>{clearTimeout(t);rej(new DOMException('Aborted','AbortError'))};
+  const t=setTimeout(()=>{sig.removeEventListener('abort',ab);res()},ms);
+  sig.addEventListener('abort',ab,{once:true});
+});
 const MODELS=[
+ {id:'glm-4.7-flash',n:'Z.ai GLM-4.7-Flash (Без VPN)',p:'z'},
  {id:'glm-4.5-flash',n:'Z.ai GLM-4.5-Flash (Без VPN)',p:'z'},
- {id:'glm-4-flash',n:'Z.ai GLM-4-Flash (Без VPN)',p:'z'},
  {id:'gemini-3.8-flash',n:'Gemini 3.8 Flash (С VPN)',p:'g'},
  {id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash Lite (С VPN)',p:'g'}
 ];
@@ -136,11 +144,11 @@ const MAXF=300000;
 let D;
 try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
 D=D||{chats:[],cur:null,s:{}};
-D.s=Object.assign({gk:'',zk:'',model:'glm-4.5-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
+D.s=Object.assign({gk:'',zk:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
 delete D.s.ok;
 if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
 const save=()=>{try{localStorage.setItem('aichat',JSON.stringify(D))}catch(e){alert('Не удалось сохранить: память браузера заполнена. Удалите старые чаты.')}};
-let pend=[],busy=null;
+let pend=[],busy=null,t0=0;
 
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chat=()=>D.chats.find(c=>c.id===D.cur);
@@ -246,20 +254,32 @@ async function ask(hist,onTok,signal){
   }else{
     if(!S.zk)throw new Error('Добавьте ключ Z.ai в настройках (⚙)');
     const zh={'Content-Type':'application/json','Authorization':'Bearer '+S.zk};
-    const zb=JSON.stringify(Object.assign({model:m.id,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]},S.think?{}:{thinking:{type:'disabled'}}));
-    const post=u=>fetch(u,{method:'POST',signal,headers:zh,body:zb});
-    try{res=await post(ZAI_URL)}
-    catch(e){
-      if(e.name==='AbortError')throw e;
-      if(!USE_PROXY_FALLBACK)throw new Error('Не удалось связаться с Z.ai (сеть или CORS): '+e.message);
-      try{res=await post(CORS_PROXY+encodeURIComponent(ZAI_URL))}
-      catch(e2){
-        if(e2.name==='AbortError')throw e2;
-        throw new Error('Не удалось связаться с Z.ai ни напрямую, ни через прокси (сеть или CORS): '+e2.message);
+    const zbody=mid=>JSON.stringify(Object.assign({model:mid,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]},S.think?{}:{thinking:{type:'disabled'}}));
+    const zpost=async mid=>{
+      const body=zbody(mid);
+      const go=u=>fetch(u,{method:'POST',signal,headers:zh,body});
+      try{return await go(ZAI_URL)}
+      catch(e){
+        if(e.name==='AbortError')throw e;
+        if(!USE_PROXY_FALLBACK)throw new Error('Не удалось связаться с Z.ai (сеть или CORS): '+e.message);
+        try{return await go(CORS_PROXY+encodeURIComponent(ZAI_URL))}
+        catch(e2){
+          if(e2.name==='AbortError')throw e2;
+          throw new Error('Не удалось связаться с Z.ai ни напрямую, ни через прокси (сеть или CORS): '+e2.message);
+        }
       }
+    };
+    let mid=m.id;
+    for(let i=0;;i++){
+      res=await zpost(mid);
+      if(res.status!==429||i>=MAX_RETRY)break;
+      try{await res.body?.cancel()}catch{}
+      await sleep(RETRY_MS,signal);
+      mid=ALT[mid]||mid;
     }
   }
   if(!res.ok){
+    if(res.status===429&&m.p==='z')throw new Error('Лимит запросов Z.ai (429): после '+MAX_RETRY+' повторов сервер всё ещё перегружен. Подождите минуту и повторите.');
     let t=await res.text();
     try{const j=JSON.parse(t);t=j.error?.message||t}catch{}
     throw new Error(`Ошибка ${res.status}: ${t.slice(0,400)}`);
@@ -283,9 +303,10 @@ async function ask(hist,onTok,signal){
   }
 }
 async function send(){
-  if(busy){busy.abort();return}
+  if(busy){if(Date.now()-t0>600)busy.abort();return}
   const inp=$('#inp'),text=inp.value.trim();
   if(!text&&!pend.length)return;
+  busy=new AbortController();t0=Date.now();
   const c=chat()||newChat();
   const u={r:'u',c:text||'Проанализируй файл.',f:pend.slice()};
   c.m.push(u);
@@ -296,7 +317,7 @@ async function send(){
   c.m.push(a);save();render();renderList();
   const box=$('#msgs'),el=box.lastChild;
   el.innerHTML='<span class="dots"></span>';
-  busy=new AbortController();$('#send').textContent='■';
+  $('#send').textContent='■';
   let last=0;
   try{
     await ask(hist,t=>{
@@ -314,6 +335,11 @@ async function send(){
 
 /* события */
 $('#send').onclick=send;
+$('#inp').onkeydown=e=>{
+  if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+  if(busy){e.preventDefault();return}
+  if(!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}
+};
 $('#inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'};
 $('#model').onchange=e=>{D.s.model=e.target.value;save();if(e.target.value==='custom'&&!D.s.custom)openCfg()};
 const drawer=$('#drawer');
