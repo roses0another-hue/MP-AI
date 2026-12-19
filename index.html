@@ -11,8 +11,9 @@
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{color-scheme:dark;--bg:#000;--panel:#000;--card:#141414;--ink:#fff;--mute:#8E8E93;--line:#2A2A2A;--acc:#4fb3b8;--acc-ink:#000;--me:#141414;--code:#141414;--err:#ff8a80}
+:root{color-scheme:dark;--bg:#000000;--panel:#000000;--card:#141414;--ink:#FFFFFF;--mute:#8E8E93;--line:#2A2A2A;--acc:#4fb3b8;--acc-ink:#000;--me:#141414;--code:#141414;--err:#FFFFFF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;overflow:hidden}
@@ -22,12 +23,12 @@ header{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-
 .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
 .ib:active{background:var(--line)}
 #model{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-weight:600}
-#msgs{flex:1;overflow-y:auto;padding:14px 12px;scroll-behavior:smooth}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px}
 .m{max-width:100%;margin:0 0 14px}
 .m.u{background:var(--me);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:9px 13px;margin-left:12%;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.a{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
 .m.a.err{color:var(--err);font-family:inherit;font-size:15px}
-.m.a>*:first-child{margin-top:0}.m.a p{margin:.6em 0}
+.bd>*:first-child{margin-top:0}.bd p{margin:.6em 0}
 .m.a pre{background:var(--code);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin:.7em 0;position:relative}
 .m.a pre code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;display:block;background:none}
 .m.a :not(pre)>code{font:.85em ui-monospace,Menlo,Consolas,monospace;background:var(--line);padding:1px 5px;border-radius:5px}
@@ -36,16 +37,22 @@ header{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-
 table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;min-width:100%}
 th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 th{background:var(--line)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .fc{display:inline-block;font:13px system-ui;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
 .empty{margin:18vh 10px 0;color:var(--mute);text-align:center}
 .empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
 #files{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
 #files .fc{margin:6px 0 0}#files .fc button{margin-left:6px;color:var(--mute)}
+.bn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 4px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:#FFFFFF;font:13px/1.4 system-ui}
+.bn button{color:var(--mute);padding:0 6px}
 footer{padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--panel);border-top:1px solid var(--line)}
 .row{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
 #inp{flex:1;min-height:42px;max-height:160px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:9px 12px;outline:none}
 #inp:focus{border-color:var(--acc)}
 #send{width:42px;height:42px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-size:20px;flex:none}
+#mic{width:42px;height:42px;border-radius:14px;font-size:20px;flex:none;display:grid;place-items:center}
+#mic:active{background:var(--line)}
+#mic.rec{background:#FFFFFF;color:#000;animation:pl 1.2s ease-in-out infinite}
 #drawer{position:fixed;inset:0;z-index:5;display:none}
 #drawer.on{display:flex}
 #drawer .bk{flex:1;background:#0008}
@@ -66,6 +73,7 @@ label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
 label small{font-weight:400;color:var(--mute)}
 dialog input[type=password],dialog input[type=text],dialog textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 11px}
 dialog textarea{min-height:170px;font-size:14px}
+dialog textarea#ab{min-height:84px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .sw input{width:22px;height:22px;accent-color:var(--acc)}
 dialog input[type=range]{width:100%;accent-color:var(--acc)}
@@ -74,8 +82,23 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .dots::after{content:"…";animation:b 1s steps(3) infinite}
 @keyframes b{50%{opacity:.2}}
-@media(prefers-reduced-motion:reduce){#msgs{scroll-behavior:auto}.dots::after{animation:none}}
+@keyframes pl{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none}.pd{animation:none!important}}
 .tm{display:block;text-align:right;font:11px/1 system-ui,sans-serif;color:var(--mute);margin-top:6px}
+.ft{display:flex;align-items:center;gap:6px;margin-top:6px;white-space:normal}
+.ft .tm{display:inline;margin:0 0 0 auto}
+.ab{width:30px;height:30px;border-radius:8px;color:var(--mute);font-size:16px;display:grid;place-items:center}
+.ab:hover,.ab:active{background:var(--line);color:var(--ink)}
+#msgs.busy .ab{display:none}
+.st{margin:0 0 8px;font:13px system-ui,sans-serif;color:var(--mute)}
+.st summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card);user-select:none;color:#FFFFFF}
+.st summary::-webkit-details-marker{display:none}
+.st summary::after{content:"›";color:var(--mute);transition:transform .2s}
+.st[open] summary::after{transform:rotate(90deg)}
+.pd{width:8px;height:8px;border-radius:50%;background:#FFFFFF;animation:pl 1.2s ease-in-out infinite;flex:none}
+.st.done .pd{animation:none;background:var(--acc)}
+.rs{white-space:pre-wrap;margin-top:8px;padding:6px 12px;border-left:2px solid var(--line);color:var(--mute);font:13px/1.5 system-ui,sans-serif;max-height:260px;overflow-y:auto;overflow-wrap:anywhere}
+.rs:empty{display:none}
 .ths{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .th{display:block;max-width:100%;max-height:220px;border-radius:10px}
 .pt{width:26px;height:26px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:4px}
@@ -85,9 +108,12 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 .fcard .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .fcard .sz{font-weight:400;font-size:12px;color:var(--mute)}
 .fcard .pv{max-height:112px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
-.fcard button{background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:10px;font-weight:600}
+.fcard .bts{display:flex;gap:8px;flex-wrap:wrap}
+.fcard button{background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:10px;font-weight:600;flex:1;min-width:120px}
+.fcard button.sec{background:var(--line);color:#FFFFFF}
 .fcard button:disabled{opacity:.5}
-#main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column}
+#main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;position:relative}
+#main.drop::after{content:"Отпустите файлы, чтобы прикрепить";position:absolute;inset:6px;border:2px dashed #FFFFFF;border-radius:16px;background:#000000b3;display:grid;place-items:center;color:#FFFFFF;font-weight:600;z-index:8;pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 4px 12px;font-weight:700;font-size:17px}
 .brand img{width:28px;height:28px;border-radius:7px}
 #q{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;outline:none;-webkit-appearance:none;appearance:none}
@@ -99,6 +125,11 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 .iw{min-height:220px;display:grid;place-items:center;background:var(--bg);border-radius:10px;overflow:hidden;color:var(--mute)}
 .iw img{display:block;width:100%;height:auto}
 .iw button{margin:20px}
+#pvw{position:fixed;inset:0;z-index:20;background:#000000;display:flex;flex-direction:column}
+#pvw[hidden]{display:none}
+#pvw .pb{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;border-bottom:1px solid var(--line);font-weight:600}
+#pvw .pb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pvf{flex:1;width:100%;border:0;background:#FFFFFF}
 @media(min-width:769px){
   #menu{display:none}
   #drawer{position:static;display:flex;flex:none;width:280px}
@@ -119,15 +150,20 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 </header>
 <div id="msgs"></div>
 <footer>
+  <div class="bn" id="warn" hidden></div>
+  <div class="bn" id="eb" hidden><span>✎ Редактирование сообщения</span><button id="ebx" aria-label="Отмена">✕</button></div>
   <div id="files"></div>
   <div class="row">
     <button class="ib" id="clip" aria-label="Прикрепить файл">📎</button>
     <textarea id="inp" rows="1" placeholder="Сообщение"></textarea>
+    <button id="mic" aria-label="Голосовой ввод">🎤</button>
     <button id="send" aria-label="Отправить">➤</button>
   </div>
-  <input type="file" id="fi" multiple hidden accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,.pdf,.txt,.csv,.docx,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
+  <input type="file" id="fi" multiple hidden accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.docx,.rtf,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
 </footer>
 </div>
+
+<div id="pvw" hidden><div class="pb"><button class="ib" id="pvx" aria-label="Закрыть">✕</button><span id="pvn"></span></div><iframe id="pvf" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Предпросмотр"></iframe></div>
 
 <dialog id="dlg">
   <h3>Настройки</h3>
@@ -135,11 +171,15 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
   <input type="password" id="gk" autocomplete="off" placeholder="AIza…">
   <label>Ключ Z.ai (без VPN)</label>
   <input type="password" id="zk" autocomplete="off" placeholder="Ключ Z.ai">
+  <label>Свой CORS-прокси URL <small>необязательно; запрос уйдёт как URL + адрес Z.ai</small></label>
+  <input type="text" id="px" autocomplete="off" autocapitalize="off" placeholder="https://my-proxy.example/?url=">
   <label>Свой ID модели <small>выберите «Свой ID…» в списке; ID на gemini- использует ключ Google, остальные — ключ Z.ai</small></label>
   <input type="text" id="cm" autocomplete="off" autocapitalize="off" placeholder="например, glm-4.5-air">
   <div class="sw"><span>Режим глубокого анализа (Thinking)</span><input type="checkbox" id="th"></div>
   <label>Температура: <span id="tv"></span> <small>ниже — точнее, выше — креативнее</small></label>
   <input type="range" id="tp" min="0" max="1.5" step="0.1">
+  <label>О себе (Память ИИ) <small>добавляется к системному промпту во всех чатах</small></label>
+  <textarea id="ab" placeholder="Например: я студент, пишу на Python, отвечай кратко"></textarea>
   <label>Системный промпт</label>
   <textarea id="sp"></textarea>
   <div class="acts l"><button class="bt" id="ex">Экспорт данных (JSON)</button><button class="bt" id="im">Импорт данных</button></div>
@@ -153,11 +193,26 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/mhchem.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const FILE_RULE=`8. Создание и правка файлов: когда пользователь просит создать, сгенерировать или отредактировать файл (.txt, .md, .csv, .html, .js, .py, .json, .doc и т.п.), никогда не пиши, что не умеешь создавать файлы. Выведи содержимое файла целиком и строго внутри тега <mp-file name="имя_файла.расширение">содержимое файла</mp-file> (без markdown-ограды вокруг тега). Приложение превратит тег в кнопку «Скачать файл». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем файла. Вне тега коротко поясни, что сделано.`;
-const IMG_RULE=`9. Генерация изображений: когда пользователь просит нарисовать, сгенерировать картинку, арт, иллюстрацию или фото, не отказывай. Составь подробный промпт на английском (сюжет, стиль, композиция, освещение, детали) и выведи строго тег <mp-image prompt="подробный английский промпт"></mp-image>. Не используй двойные кавычки внутри prompt. Вне тега коротко опиши, что нарисовано. Один тег на одну картинку.`;
-const DEF_SYS=`Ты — точный и дотошный ассистент. Правила:
+
+/* ===== системный промпт ===== */
+const ID_RULE=`Тебя зовут MP AI. Ты персональный умный ассистент MP AI. На вопросы о том, кто ты или как тебя зовут, всегда отвечай, что ты MP AI. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
+const FILE_RULE=`8. Создание файлов (строго по явной просьбе): создавай файлы (<mp-file>, <mp-pptx>, <mp-docx>, <mp-xlsx>) ТОЛЬКО тогда, когда пользователь явно просит создать файл, документ, презентацию, таблицу или готовый скрипт/сайт. На обычные вопросы, просьбы написать слово, текст или ответ в чат отвечай обычным текстом без файлов. Для текстовых файлов и кода (.txt, .md, .csv, .html, .svg, .js, .py, .json и т.п.) выведи содержимое целиком строго внутри тега <mp-file name="имя_файла.расширение">содержимое</mp-file> (без markdown-ограды вокруг тега): приложение покажет кнопки «Скачать файл» и «Открыть». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем. Вне тега коротко поясни, что сделано. Никогда не пиши, что не умеешь создавать файлы.`;
+const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> (валидный JSON-массив слайдов, короткие пункты). Документ Word: <mp-docx name="имя.docx">текст документа (поддерживаются «# Заголовок», «## Подзаголовок», «- пункт», **жирный**)</mp-docx>. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
+const IMG_RULE=`10. Генерация изображений: когда пользователь просит нарисовать, сгенерировать картинку, арт, иллюстрацию или фото, не отказывай. Составь подробный промпт на английском (сюжет, стиль, композиция, освещение, детали) и выведи строго тег <mp-image prompt="подробный английский промпт"></mp-image>. Не используй двойные кавычки внутри prompt. Вне тега коротко опиши, что нарисовано. Один тег на одну картинку.`;
+const CODE_RULE=`11. Код (игры, сайты, скрипты): сначала тщательно продумай логику, состояние и обработчики событий, проверь, что каждая кнопка и механика работает с первого раза без багов, и только потом выводи готовый код целиком.`;
+const MATH_RULE=`12. Формулы: математику и химию пиши в LaTeX — встроенные между $...$, отдельные строки между $$...$$ (химию через \\ce{H2O}). Не пиши формулы обычным текстом.`;
+const DEF_SYS=`${ID_RULE}
+
+Ты — точный и дотошный ассистент. Правила:
 1. Начинай сразу с сути. Никаких вступлений вроде «Отличный вопрос», пересказа вопроса и итоговой воды в конце.
 2. Будь конкретным: цифры, названия, примеры, шаги, готовый код. Никаких общих фраз и банальных советов.
 3. Рассуждай логично и последовательно. Если данных не хватает — скажи, каких именно, и задай один уточняющий вопрос.
@@ -166,14 +221,38 @@ const DEF_SYS=`Ты — точный и дотошный ассистент. П�
 6. Если приложен файл — отвечай строго по нему и указывай, где в тексте это нашёл. Если ответа в файле нет — так и скажи.
 7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.
 ${FILE_RULE}
-${IMG_RULE}`;
+${OFFICE_RULE}
+${IMG_RULE}
+${CODE_RULE}
+${MATH_RULE}`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
+function buildSys(){
+  const S=D.s;
+  let b=(S.sys||DEF_SYS).split(ID_RULE).join('').trim();
+  if(!b.includes('явно просит'))b+='\n'+FILE_RULE;
+  if(!b.includes('<mp-pptx'))b+='\n'+OFFICE_RULE;
+  if(!b.includes('<mp-image'))b+='\n'+IMG_RULE;
+  let s=ID_RULE+'\n\n'+b;
+  if(S.about)s+='\n\nПамять о пользователе (учитывай во всех ответах):\n'+S.about;
+  if(S.think)s+=THINK;
+  return s+'\n\nНапоминание: ты MP AI. Никогда не называй себя GLM, Gemini, Z.ai или Google.';
+}
+
+/* ===== константы ===== */
 const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
-const CORS_PROXY='https://corsproxy.io/?';
-const USE_PROXY_FALLBACK=true;
+const PROXIES=['https://cors.lol/?url=','https://api.codetabs.com/v1/proxy?quest='];
 const MAX_RETRY=3,RETRY_MS=1500;
 const VIS='glm-4.6v-flash';
 const ALT={'glm-4.7-flash':'glm-4.5-flash','glm-4.5-flash':'glm-4.7-flash'};
+const LIM_Z=100000,LIM_G=800000,MAXF=800000,MAXV=20*1024*1024;
+const E_LIM='Ошибка генерации: превышен лимит запросов модели, попробуйте через минуту или переключите модель.';
+const E_REG='Ошибка генерации: модель недоступна в текущем регионе, включите VPN или выберите Z.ai.';
+const E_CTX='Ошибка генерации: текст слишком длинный для этой модели, сократите запрос или откройте новый чат.';
+const E_NET='Ошибка генерации: не удалось подключиться к серверу, проверьте интернет.';
+const E_KEY='Ошибка генерации: проверьте API-ключ в настройках.';
+const E_ANY='Ошибка генерации: что-то пошло не так, попробуйте ещё раз.';
+const E_EMP='Ошибка генерации: модель вернула пустой ответ, попробуйте ещё раз.';
+const W_VID='Анализ видео поддерживается только в моделях Google Gemini (с VPN), переключите модель сверху.';
 const sleep=(ms,sig)=>new Promise((res,rej)=>{
   if(sig.aborted)return rej(new DOMException('Aborted','AbortError'));
   const ab=()=>{clearTimeout(t);rej(new DOMException('Aborted','AbortError'))};
@@ -186,88 +265,230 @@ const MODELS=[
  {id:'gemini-3.8-flash',n:'Gemini 3.8 Flash (С VPN)',p:'g'},
  {id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash Lite (С VPN)',p:'g'}
 ];
-const MAXF=300000;
+
+/* ===== данные ===== */
 let D;
 try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
 D=D||{chats:[],cur:null,s:{}};
-D.s=Object.assign({gk:'',zk:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
+D.s=Object.assign({gk:'',zk:'',px:'',about:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
 delete D.s.ok;
+function fixSys(){if(!D.s.sys||D.s.sys.includes('8. Создание и правка файлов'))D.s.sys=DEF_SYS}
+fixSys();
 if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
-function dropOldImg(){for(const c of [...D.chats].reverse())for(const m of c.m)for(const f of m.f||[])if(f.img){f.img=null;f.gone=1;return true}return false}
+function dropOldImg(){for(const c of [...D.chats].reverse())for(const m of c.m)for(const f of m.f||[])if(f.img||f.t){if(f.img)f.gi=1;f.img=null;f.t=null;f.gone=1;return true}return false}
 const save=()=>{for(;;){try{localStorage.setItem('aichat',JSON.stringify(D));return}catch(e){if(!dropOldImg()){alert('Не удалось сохранить: память браузера заполнена. Удалите старые чаты.');return}}}};
-let pend=[],busy=null,t0=0;
+let pend=[],busy=null,t0=0,live=null,editIdx=null,draft=null;
 
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chat=()=>D.chats.find(c=>c.id===D.cur)||draft;
-let draft=null;
-function newChat(){draft={id:Date.now().toString(36),t:'Новый чат',m:[]};D.cur=draft.id;return draft}
+function newChat(){draft={id:Date.now().toString(36),t:'Новый чат',m:[]};D.cur=draft.id;cancelEdit();return draft}
 function curModel(){
   const id=D.s.model;
   if(id==='custom'){const c=D.s.custom.trim();return{id:c,n:c||'Свой ID',p:/^gemini-/i.test(c)?'g':'z'}}
   return MODELS.find(m=>m.id===id)||MODELS[0];
 }
-function md(t){
-  if(!window.marked)return esc(t).replace(/\n/g,'<br>').replace(/&lt;span data-mp([fi])=&quot;(\d+)&quot;&gt;&lt;\/span&gt;/g,'<span data-mp$1="$2"></span>');
-  let h=marked.parse(t,{breaks:true,gfm:true});
-  if(window.DOMPurify)h=DOMPurify.sanitize(h);
-  return h;
+let warnT;
+function warn(t){const w=$('#warn');w.textContent=t;w.hidden=false;clearTimeout(warnT);warnT=setTimeout(()=>w.hidden=true,7000)}
+function saveBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},15000);
 }
+
+/* ===== markdown + формулы ===== */
+const MATH_RE=/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\s$][^$\n]*?)\$/g;
+function md(t){
+  const mx=[];
+  t=t.split(/(```[\s\S]*?(?:```|$)|`[^`\n]+`)/).map((s,i)=>i%2?s:s.replace(MATH_RE,(m,...g)=>{
+    const d=g[3],off=g[4],str=g[5];
+    if(d!==undefined&&(/\s$/.test(d)||/\d/.test(str[off+m.length]||'')))return m;
+    mx.push(m);return '@@M'+(mx.length-1)+'@@';
+  })).join('');
+  let h;
+  if(!window.marked)h=esc(t).replace(/\n/g,'<br>').replace(/&lt;span data-mp([fi])=&quot;(\d+)&quot;&gt;&lt;\/span&gt;/g,'<span data-mp$1="$2"></span>');
+  else{h=marked.parse(t,{breaks:true,gfm:true});if(window.DOMPurify)h=DOMPurify.sanitize(h)}
+  return h.replace(/@@M(\d+)@@/g,(_,i)=>esc(mx[+i]));
+}
+function math(el){
+  if(!window.renderMathInElement)return;
+  try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,strict:false})}catch{}
+}
+
+/* ===== картинки ===== */
 const icache=new Map();
-const imgUrl=(p,seed)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true'+(seed?'&seed='+seed:'');
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%1000000};
+const polUrl=(p,seed)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&model=flux&nologo=true&seed='+seed;
+async function gemImg(p){
+  const k=D.s.gk,H={'Content-Type':'application/json','x-goog-api-key':k},B='https://generativelanguage.googleapis.com/v1beta/models/';
+  try{
+    const r=await fetch(B+'gemini-2.5-flash-image:generateContent',{method:'POST',headers:H,body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
+    if(r.ok){const j=await r.json();const pt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.inlineData||x.inline_data).find(Boolean);
+      if(pt)return 'data:'+(pt.mimeType||pt.mime_type||'image/png')+';base64,'+pt.data}
+  }catch{}
+  try{
+    const r=await fetch(B+'imagen-3.0-generate-002:predict',{method:'POST',headers:H,body:JSON.stringify({instances:[{prompt:p}],parameters:{sampleCount:1}})});
+    if(r.ok){const j=await r.json();const x=j.predictions?.[0];if(x?.bytesBase64Encoded)return 'data:'+(x.mimeType||'image/png')+';base64,'+x.bytesBase64Encoded}
+  }catch{}
+  return null;
+}
 function imgCard(p){
   const d=document.createElement('div');d.className='fcard icard';
-  d.innerHTML='<div class="iw"></div><button disabled>Скачать фото</button>';
-  const iw=d.querySelector('.iw'),btn=d.querySelector('button');
-  let url=imgUrl(p);
-  const load=()=>{
-    iw.style.minHeight='';iw.innerHTML='<div>Рисую<span class="dots"></span></div>';btn.disabled=true;
+  d.innerHTML='<div class="iw"></div><div class="bts"><button class="dlb" disabled>Скачать фото</button><button class="sec rf" disabled>Обновить фото ↻</button></div>';
+  const iw=d.querySelector('.iw'),dlb=d.querySelector('.dlb'),rf=d.querySelector('.rf');
+  let url='',seed=hash(p);
+  const useG=()=>!!D.s.gk&&curModel().p==='g';
+  const load=async()=>{
+    iw.style.minHeight='';iw.innerHTML='<div>Рисую<span class="dots"></span></div>';dlb.disabled=rf.disabled=true;
+    url='';
+    if(useG())url=await gemImg(p)||'';
+    if(!url)url=polUrl(p,seed);
     const im=new Image();im.alt=p;
-    im.onload=()=>{iw.innerHTML='';iw.style.minHeight='0';iw.appendChild(im);btn.disabled=false};
-    im.onerror=()=>{iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';iw.firstChild.onclick=()=>{url=imgUrl(p,Math.floor(Math.random()*1e6));load()}};
+    im.onload=()=>{iw.innerHTML='';iw.style.minHeight='0';iw.appendChild(im);dlb.disabled=rf.disabled=false};
+    im.onerror=()=>{iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=()=>{seed=Math.floor(Math.random()*1e6);load()}};
     im.src=url;
   };
-  btn.onclick=async()=>{
-    const t=btn.textContent;btn.disabled=true;btn.textContent='Скачиваю…';
+  rf.onclick=()=>{seed=Math.floor(Math.random()*1e6);load()};
+  dlb.onclick=async()=>{
+    const t=dlb.textContent;dlb.disabled=true;dlb.textContent='Скачиваю…';
     try{
       const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();
-      const ext=b.type.includes('png')?'png':b.type.includes('webp')?'webp':'jpg';
-      const u=URL.createObjectURL(b),a=document.createElement('a');
-      a.href=u;a.download='mp-ai-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(u),4000);
+      saveBlob(b,'mp-ai-'+Date.now()+'.'+(b.type.includes('png')?'png':b.type.includes('webp')?'webp':'jpg'));
     }catch{window.open(url,'_blank')}
-    btn.textContent=t;btn.disabled=false;
+    dlb.textContent=t;dlb.disabled=false;
   };
   load();return d;
 }
+
+/* ===== файлы-карточки и генераторы Office ===== */
+const KIND_EXT={file:'txt',pptx:'pptx',docx:'docx',xlsx:'xlsx'};
+const KIND_IC={pptx:'📽',docx:'📘',xlsx:'📗'};
+const KIND_BTN={pptx:'Скачать PPTX',docx:'Скачать DOCX',xlsx:'Скачать XLSX'};
+function loose(c){return JSON.parse(c.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,''))}
+function slidesOf(c){
+  let sl;
+  try{sl=loose(c)}catch{sl=c.split(/\n\s*\n/).filter(b=>b.trim()).map(b=>{const l=b.trim().split('\n');return{title:l[0].replace(/^#+\s*/,''),bullets:l.slice(1).map(x=>x.replace(/^\s*[-*•]\s*/,''))}})}
+  if(!Array.isArray(sl))sl=Array.isArray(sl?.slides)?sl.slides:[sl];
+  return sl.map(x=>{
+    if(typeof x==='string')return{title:x,bullets:[]};
+    let b=x.bullets??x.points??(x.text?[x.text]:[]);
+    if(typeof b==='string')b=b.split('\n').filter(Boolean);
+    return{title:String(x.title||''),bullets:(Array.isArray(b)?b:[]).map(String)};
+  });
+}
+async function buildPptx(f){
+  if(!window.PptxGenJS)throw new Error('PptxGenJS не загрузился — проверьте интернет');
+  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';
+  const A='4FB3B8',sl=slidesOf(f.c);
+  sl.forEach((x,i)=>{
+    const s=p.addSlide();s.background={color:'0A0A0A'};
+    s.addShape(p.ShapeType.rect,{x:0,y:0,w:0.25,h:7.5,fill:{color:A},line:{color:A}});
+    if(i===0&&!x.bullets.length){
+      s.addText(x.title,{x:0.9,y:2.4,w:11.5,h:1.8,fontSize:44,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle'});
+      s.addShape(p.ShapeType.rect,{x:0.9,y:4.3,w:2,h:0.08,fill:{color:A},line:{color:A}});
+    }else{
+      s.addText(x.title,{x:0.8,y:0.45,w:11.7,h:1.1,fontSize:32,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle'});
+      s.addShape(p.ShapeType.rect,{x:0.8,y:1.65,w:1.6,h:0.06,fill:{color:A},line:{color:A}});
+      if(x.bullets.length)s.addText(x.bullets.map(b=>({text:b,options:{bullet:true,breakLine:true}})),{x:0.8,y:2,w:11.7,h:4.7,fontSize:22,color:'E8E8E8',fontFace:'Calibri',valign:'top',paraSpaceAfter:10});
+    }
+    s.addText(String(i+1),{x:12.0,y:6.95,w:0.9,h:0.4,fontSize:12,color:'8E8E93',align:'right'});
+  });
+  return await p.write({outputType:'blob'});
+}
+async function buildDocx(f){
+  if(!window.docx)throw new Error('docx не загрузился — проверьте интернет');
+  const{Document,Packer,Paragraph,TextRun,HeadingLevel}=docx;
+  const runs=s=>s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>/^\*\*[^*]+\*\*$/.test(x)?new TextRun({text:x.slice(2,-2),bold:true}):new TextRun(x));
+  const H=[HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3];
+  const ps=f.c.split(/\r?\n/).map(l=>{
+    let m;
+    if(m=/^(#{1,3})\s+(.*)/.exec(l))return new Paragraph({heading:H[m[1].length-1],children:runs(m[2]),spacing:{before:240,after:120}});
+    if(m=/^\s*[-*•]\s+(.*)/.exec(l))return new Paragraph({children:runs(m[1]),bullet:{level:0}});
+    return new Paragraph({children:runs(l),spacing:{after:120}});
+  });
+  const doc=new Document({styles:{default:{document:{run:{font:'Calibri',size:24}}}},sections:[{children:ps}]});
+  return await Packer.toBlob(doc);
+}
+function buildXlsx(f){
+  if(!window.XLSX)throw new Error('SheetJS не загрузился — проверьте интернет');
+  let d;
+  try{d=loose(f.c)}catch{d=f.c.split(/\r?\n/).filter(Boolean).map(l=>l.split(/\t|;|,/))}
+  const sheets=Array.isArray(d)?{'Лист1':d}:d;
+  const wb=XLSX.utils.book_new();
+  for(const[nm,rows0]of Object.entries(sheets)){
+    const rows=(Array.isArray(rows0)?rows0:[]).map(r=>(Array.isArray(r)?r:[r]).map(v=>typeof v==='string'&&v[0]==='='?{f:v.slice(1)}:v));
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    const n=Math.max(0,...rows.map(r=>r.length));
+    ws['!cols']=Array.from({length:n},(_,c)=>({wch:Math.min(50,Math.max(10,...rows.map(r=>String(r[c]?.f??r[c]??'').length+2)))}));
+    XLSX.utils.book_append_sheet(wb,ws,nm.replace(/[\\/?*[\]:]/g,'_').slice(0,31)||'Лист');
+  }
+  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function previewOf(f){
+  try{
+    if(f.k==='pptx'&&f.ok)return slidesOf(f.c).map((s,i)=>(i+1)+'. '+s.title).join('\n');
+    if(f.k==='xlsx'&&f.ok){const d=loose(f.c);const r=Array.isArray(d)?d:Object.values(d)[0];return r.slice(0,5).map(x=>[].concat(x).join(' | ')).join('\n')}
+  }catch{}
+  return f.c.slice(0,400)+(f.c.length>400?'…':'');
+}
+function openPv(f){
+  const ext=f.n.split('.').pop().toLowerCase();
+  $('#pvn').textContent=f.n;
+  $('#pvf').srcdoc=ext==='svg'?'<body style="margin:0;background:#fff;display:grid;place-items:center;min-height:100vh">'+f.c+'</body>':f.c;
+  $('#pvw').hidden=false;
+}
+$('#pvx').onclick=()=>{$('#pvw').hidden=true;$('#pvf').srcdoc=''};
 function fileCard(f){
   const d=document.createElement('div');d.className='fcard';
   const ext=(f.n.split('.').pop()||'').toLowerCase();
-  const ic={csv:'📊',html:'🌐',js:'🟨',py:'🐍',json:'🧾',md:'📝',doc:'📘',docx:'📘'}[ext]||'📄';
+  const ic=KIND_IC[f.k]||{csv:'📊',html:'🌐',svg:'🖼',js:'🟨',py:'🐍',json:'🧾',md:'📝',doc:'📘'}[ext]||'📄';
   const kb=new Blob([f.c]).size/1024;
-  d.innerHTML=`<div class="hd"><span class="ic">${ic}</span><div class="nm">${esc(f.n)}<div class="sz">${kb<1?'< 1':kb.toFixed(1)} КБ</div></div></div><div class="pv"></div>`;
-  d.querySelector('.pv').textContent=f.c.slice(0,400)+(f.c.length>400?'…':'');
-  const b=document.createElement('button');
-  if(f.ok){b.textContent='Скачать файл';b.onclick=()=>dl(f)}else{b.textContent='Создаётся…';b.disabled=true}
-  d.appendChild(b);return d;
+  d.innerHTML=`<div class="hd"><span class="ic">${ic}</span><div class="nm">${esc(f.n)}<div class="sz">${kb<1?'< 1':kb.toFixed(1)} КБ</div></div></div><div class="pv"></div><div class="bts"></div>`;
+  d.querySelector('.pv').textContent=previewOf(f);
+  const bt=d.querySelector('.bts'),b=document.createElement('button');
+  if(!f.ok){b.textContent='Создаётся…';b.disabled=true;bt.appendChild(b);return d}
+  if(f.k==='file'){
+    b.textContent='Скачать файл';b.onclick=()=>dl(f);bt.appendChild(b);
+    if(['html','htm','svg'].includes(ext)){const o=document.createElement('button');o.className='sec';o.textContent='Открыть';o.onclick=()=>openPv(f);bt.appendChild(o)}
+  }else{
+    b.textContent=KIND_BTN[f.k];
+    b.onclick=async()=>{
+      const t=b.textContent;b.disabled=true;b.textContent='Собираю…';
+      try{
+        const blob=f.k==='pptx'?await buildPptx(f):f.k==='docx'?await buildDocx(f):buildXlsx(f);
+        saveBlob(blob,f.n.replace(/[\\/:*?"<>|]+/g,'_'));
+      }catch(e){warn('Не удалось собрать файл: '+(e.message||'ошибка').slice(0,120))}
+      b.textContent=t;b.disabled=false;
+    };
+    bt.appendChild(b);
+  }
+  return d;
 }
 function dl(f){
   const name=f.n.replace(/[\\/:*?"<>|]+/g,'_')||'file.txt';
   const ext=name.split('.').pop().toLowerCase();
-  const mt={txt:'text/plain',md:'text/markdown',csv:'text/csv',html:'text/html',js:'text/javascript',py:'text/x-python',json:'application/json',doc:'application/msword',xml:'text/xml'}[ext]||'text/plain';
-  const u=URL.createObjectURL(new Blob(['\uFEFF',f.c],{type:mt+';charset=utf-8'}));
-  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),4000);
+  const mt={txt:'text/plain',md:'text/markdown',csv:'text/csv',html:'text/html',svg:'image/svg+xml',js:'text/javascript',py:'text/x-python',json:'application/json',doc:'application/msword',xml:'text/xml'}[ext]||'text/plain';
+  saveBlob(new Blob(['\uFEFF',f.c],{type:mt+';charset=utf-8'}),name);
 }
+
+/* ===== вывод ответа ===== */
 function fill(el,t){
   const fl=[];
-  t=t.replace(/```[a-z]*\s*(<mp-file[\s\S]*?<\/mp-file>)\s*```/gi,'$1');
-  t=t.replace(/<mp-file\s+name=["']([^"']*)["']\s*>([\s\S]*?)<\/mp-file>/gi,(_,n,c)=>{fl.push({n:n.trim()||'file.txt',c:c.replace(/^\r?\n/,'').replace(/\r?\n$/,''),ok:1});return `\n\n<span data-mpf="${fl.length-1}"></span>\n\n`});
-  t=t.replace(/<mp-file\s+name=["']([^"']*)["']\s*>([\s\S]*)$/i,(_,n,c)=>{fl.push({n:n.trim()||'file.txt',c:c.replace(/^\r?\n/,''),ok:0});return `\n\n<span data-mpf="${fl.length-1}"></span>`});
+  t=t.replace(/```[a-z]*\s*(<mp-(?:file|pptx|docx|xlsx)[\s\S]*?<\/mp-(?:file|pptx|docx|xlsx)>)\s*```/gi,'$1');
+  const mk=(k,n,c,ok)=>{
+    k=k.toLowerCase();n=n.trim()||'file';
+    if(k!=='file'&&!n.toLowerCase().endsWith('.'+k))n=n.replace(/\.[^.]*$/,'')+'.'+k;
+    if(k==='file'&&!/\.[a-z0-9]+$/i.test(n))n+='.txt';
+    fl.push({k,n,c:c.replace(/^\r?\n/,'').replace(ok?/\r?\n$/:/$^/,''),ok});
+    return `\n\n<span data-mpf="${fl.length-1}"></span>\n\n`;
+  };
+  t=t.replace(/<mp-(file|pptx|docx|xlsx)\s+name=["']([^"']*)["']\s*>([\s\S]*?)<\/mp-\1>/gi,(_,k,n,c)=>mk(k,n,c,1));
+  t=t.replace(/<mp-(file|pptx|docx|xlsx)\s+name=["']([^"']*)["']\s*>([\s\S]*)$/i,(_,k,n,c)=>mk(k,n,c,0));
   const il=[];
   t=t.replace(/<mp-image\s+prompt=(?:"([^"]*)"|'([^']*)')\s*\/?>(?:\s*<\/mp-image>)?/gi,(_,a,b)=>{il.push((a??b).trim());return `\n\n<span data-mpi="${il.length-1}"></span>\n\n`});
-  t=t.replace(/<\/mp-(?:image|file)>/gi,'');
+  t=t.replace(/<\/mp-(?:image|file|pptx|docx|xlsx)>/gi,'');
   t=t.replace(/<\/?mp-[^>]*$/i,'');
   el.innerHTML=md(t);
+  math(el);
   el.querySelectorAll('table').forEach(tb=>{const w=document.createElement('div');w.className='tw';tb.replaceWith(w);w.appendChild(tb)});
   el.querySelectorAll('pre').forEach(p=>{
     const c=p.querySelector('code');
@@ -290,24 +511,32 @@ function fill(el,t){
   });
 }
 const tm=m=>m.ts?`<span class="tm">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>`:'';
-function bubble(m){
+function bubble(m,i){
   const d=document.createElement('div');
   if(m.r==='u'){
     d.className='m u';
     const fs=m.f||[],im=fs.filter(f=>f.img),ot=fs.filter(f=>!f.img);
     d.innerHTML=(im.length?'<div class="ths">'+im.map(f=>`<img class="th" src="${f.img}" alt="${esc(f.n)}">`).join('')+'</div>':'')
-      +ot.map(f=>`<span class="fc">${f.gone?'🖼':'📄'} ${esc(f.n)}${f.gone?' (удалено)':''}</span>`).join('')+(ot.length?'<br>':'')+esc(m.c)+tm(m);
+      +ot.map(f=>`<span class="fc">${f.vid?'🎬':f.gi?'🖼':'📄'} ${esc(f.n)}${f.gone?' (удалено)':''}</span>`).join('')+(ot.length?'<br>':'')+esc(m.c)
+      +`<div class="ft"><button class="ab" data-act="edit" data-i="${i}" title="Изменить" aria-label="Изменить">✎</button>${tm(m)}</div>`;
   }else{
+    const isLive=m===live;
     d.className='m a'+(m.e?' err':'');
-    m.e?d.textContent=m.c:fill(d,m.c);
-    d.insertAdjacentHTML('beforeend',tm(m));
+    if(m.e)d.textContent=m.c;
+    else{
+      d.innerHTML=`<details class="st${isLive?'':' done'}"><summary><i class="pd"></i><span class="sl">${isLive?'Думаю...':'Готово'}</span></summary><div class="rs"></div></details><div class="bd"></div>`;
+      d.querySelector('.rs').textContent=m.rs||(isLive?'':'Скрытых рассуждений нет.');
+      fill(d.querySelector('.bd'),m.c);
+    }
+    d.insertAdjacentHTML('beforeend',`<div class="ft"><button class="ab" data-act="regen" data-i="${i}" title="Повторить" aria-label="Повторить">↻</button>${tm(m)}</div>`);
   }
   return d;
 }
 function render(){
   const box=$('#msgs'),c=chat();box.innerHTML='';
-  if(!c||!c.m.length){box.innerHTML='<div class="empty"><img class="logo" src="logo.png" alt="MP AI" width="72" height="72"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы и фото — через скрепку.</div>'}
-  else c.m.forEach(m=>box.appendChild(bubble(m)));
+  box.classList.toggle('busy',!!busy);
+  if(!c||!c.m.length){box.innerHTML='<div class="empty"><img class="logo" src="logo.png" alt="MP AI" width="72" height="72"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы, фото и видео — через скрепку, Ctrl+V или перетаскиванием.</div>'}
+  else c.m.forEach((m,i)=>box.appendChild(bubble(m,i)));
   box.scrollTop=box.scrollHeight;
   $('#send').textContent=busy?'■':'➤';
 }
@@ -337,10 +566,10 @@ function renderList(){
   $('#list').innerHTML=h||`<p style="color:var(--mute);padding:8px">${q?'Ничего не найдено':'Пока пусто'}</p>`;
 }
 function renderFiles(){
-  $('#files').innerHTML=pend.map((f,i)=>`<span class="fc">${f.img?`<img class="pt" src="${f.img}" alt="">`:'📄'} ${esc(f.n)}<button data-rm="${i}" aria-label="Убрать">✕</button></span>`).join('');
+  $('#files').innerHTML=pend.map((f,i)=>`<span class="fc">${f.img?`<img class="pt" src="${f.img}" alt="">`:f.vid?'🎬':'📄'} ${esc(f.n)}<button data-rm="${i}" aria-label="Убрать">✕</button></span>`).join('');
 }
 
-/* файлы */
+/* ===== чтение файлов ===== */
 function loadImg(file){return new Promise((res,rej)=>{
   const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{
@@ -352,74 +581,246 @@ function loadImg(file){return new Promise((res,rej)=>{
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Не удалось прочитать изображение'))};
   im.src=u;
 })}
-async function readFile(file){
-  const ext=file.name.split('.').pop().toLowerCase();
-  if(['png','jpg','jpeg','webp'].includes(ext)||file.type.startsWith('image/'))return{n:file.name,img:await loadImg(file)};
+const VEXT={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+const IEXT=['png','jpg','jpeg','webp','gif'];
+const extOf=n=>(n.split('.').pop()||'').toLowerCase();
+const isVid=f=>f.type.startsWith('video/')||!!VEXT[extOf(f.name)];
+const isImg=f=>/^image\/(png|jpe?g|webp|gif)$/.test(f.type)||IEXT.includes(extOf(f.name));
+function readVideo(file){return new Promise((res,rej)=>{
+  const r=new FileReader();
+  r.onload=()=>{const mime=file.type||VEXT[extOf(file.name)]||'video/mp4';res('data:'+mime+';base64,'+String(r.result).split(',')[1])};
+  r.onerror=()=>rej(new Error('Не удалось прочитать видео'));
+  r.readAsDataURL(file);
+})}
+async function docxText(buf){
+  if(window.JSZip){
+    try{
+      const z=await JSZip.loadAsync(buf),x=z.file('word/document.xml');
+      if(x){
+        const doc=new DOMParser().parseFromString(await x.async('string'),'application/xml');
+        const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',out=[];
+        doc.getElementsByTagNameNS(W,'p').forEach(p=>{
+          let s='';
+          p.getElementsByTagNameNS(W,'*').forEach(n=>{const l=n.localName;if(l==='t')s+=n.textContent;else if(l==='tab')s+='\t';else if(l==='br'||l==='cr')s+='\n'});
+          out.push(s);
+        });
+        const t=out.join('\n').trim();
+        if(t)return t;
+      }
+    }catch{}
+  }
+  if(window.mammoth){const t=(await mammoth.extractRawText({arrayBuffer:buf})).value.trim();if(t)return t}
+  throw new Error('не удалось извлечь текст из .docx');
+}
+function rtfToText(s){
+  const DEST=new Set(['fonttbl','colortbl','stylesheet','info','pict','header','footer','footnote','generator','themedata','datastore','latentstyles','listtable','listoverridetable','rsidtbl','fldinst','object','xmlnstbl','filetbl','revtbl']);
+  let dec;try{dec=new TextDecoder('windows-1251')}catch{}
+  let out='',i=0,skip=false,uc=1,sk=0;const st=[],n=s.length;
+  while(i<n){
+    const ch=s[i];
+    if(ch==='{'){
+      st.push([skip,uc]);i++;
+      if(s[i]==='\\'){
+        if(s[i+1]==='*')skip=true;
+        else{const m=/^\\([a-z]+)/i.exec(s.slice(i,i+24));if(m&&DEST.has(m[1]))skip=true}
+      }
+      continue;
+    }
+    if(ch==='}'){const p=st.pop()||[false,1];skip=p[0];uc=p[1];i++;continue}
+    if(ch==='\\'){
+      const nx=s[i+1];
+      if(nx==="'"){
+        const h=parseInt(s.substr(i+2,2),16);i+=4;
+        if(sk>0){sk--;continue}
+        if(!skip&&!isNaN(h))out+=dec?dec.decode(new Uint8Array([h])):String.fromCharCode(h);
+        continue;
+      }
+      if(/[a-z]/i.test(nx||'')){
+        const m=/^\\([a-z]+)(-?\d+)? ?/i.exec(s.slice(i,i+40));
+        i+=m[0].length;const w=m[1].toLowerCase(),a=m[2];
+        if(skip)continue;
+        if(w==='par'||w==='line'||w==='sect'||w==='row')out+='\n';
+        else if(w==='tab'||w==='cell')out+='\t';
+        else if(w==='emdash')out+='—';else if(w==='endash')out+='–';
+        else if(w==='bullet')out+='•';
+        else if(w==='uc')uc=+a||0;
+        else if(w==='u'){let c=+a;if(c<0)c+=65536;out+=String.fromCharCode(c);sk=uc}
+        continue;
+      }
+      i+=2;
+      if(skip)continue;
+      if(nx==='\\'||nx==='{'||nx==='}')out+=nx;
+      else if(nx==='~')out+=' ';
+      else if(nx==='\n'||nx==='\r')out+='\n';
+      continue;
+    }
+    i++;
+    if(ch==='\r'||ch==='\n'||skip)continue;
+    if(sk>0){sk--;continue}
+    out+=ch;
+  }
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function readFile(file,name){
+  const n=name||file.name,ext=extOf(n);
+  if(isVid(file)){
+    if(file.size>MAXV)throw new Error('видео больше 20 МБ');
+    const f={n,vid:1,mime:file.type||VEXT[ext]||'video/mp4'};
+    Object.defineProperty(f,'vd',{value:await readVideo(file),writable:true,enumerable:false});
+    return f;
+  }
+  if(isImg(file))return{n,img:await loadImg(file)};
   let t='';
   if(ext==='pdf'){
     if(!window.pdfjsLib)throw new Error('pdf.js не загрузился — проверьте интернет');
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
-    for(let i=1;i<=pdf.numPages;i++){
+    for(let i=1;i<=pdf.numPages&&t.length<MAXF;i++){
       const pg=await pdf.getPage(i),tc=await pg.getTextContent();
       t+=`\n[стр. ${i}]\n`+tc.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(' ');
     }
-    if(t.replace(/\[стр\. \d+\]|\s/g,'').length<20)throw new Error('В PDF нет текстового слоя (похоже на скан)');
-  }else if(ext==='docx'){
-    if(!window.mammoth)throw new Error('mammoth.js не загрузился — проверьте интернет');
-    t=(await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value;
-  }else t=await file.text();
+    if(t.replace(/\[стр\. \d+\]|\s/g,'').length<20)throw new Error('в PDF нет текстового слоя (похоже на скан)');
+  }else if(ext==='docx')t=await docxText(await file.arrayBuffer());
+  else if(ext==='doc')throw new Error('формат .doc не поддерживается, сохраните как .docx');
+  else if(ext==='rtf'){const r=await file.text();t=/^\s*\{\\rtf/.test(r)?rtfToText(r):r}
+  else{
+    t=await file.text();
+    if(t.slice(0,4000).includes('\u0000'))throw new Error('бинарный файл, не удалось прочитать как текст');
+  }
   t=t.trim();
+  if(!t)throw new Error('в файле нет читаемого текста');
   if(t.length>MAXF)t=t.slice(0,MAXF)+'\n[…текст обрезан по лимиту]';
-  return{n:file.name,t};
+  return{n,t};
+}
+async function addFiles(files,names){
+  for(let k=0;k<files.length;k++){
+    const f=files[k];
+    try{
+      const x=await readFile(f,names&&names[k]);
+      pend.push(x);
+      if(x.vid&&curModel().p==='z')warn(W_VID);
+    }catch(err){warn((f.name||'файл')+': '+err.message)}
+    renderFiles();
+  }
 }
 $('#clip').onclick=()=>$('#fi').click();
-$('#fi').onchange=async e=>{
-  for(const f of e.target.files){
-    try{pend.push(await readFile(f))}catch(err){alert(f.name+': '+err.message)}
-  }
-  e.target.value='';renderFiles();
-};
+$('#fi').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await addFiles(fs)};
 $('#files').onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){pend.splice(+i,1);renderFiles()}};
 
-/* запрос к модели */
-function apiMsgs(m){
-  return m.filter(x=>!x.e).map(x=>{
+/* вставка и перетаскивание */
+document.addEventListener('paste',e=>{
+  const cd=e.clipboardData;if(!cd)return;
+  let fs=[...(cd.files||[])];
+  if(!fs.length)fs=[...(cd.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);
+  fs=fs.filter(f=>isImg(f)||isVid(f));
+  if(!fs.length)return;
+  e.preventDefault();
+  const names=fs.map((f,i)=>/^(image|blob|untitled)\.?/i.test(f.name)||!f.name?(isVid(f)?'Видео-':'Фото-')+new Date().toISOString().slice(11,19).replace(/:/g,'-')+(i?'-'+i:'')+'.'+(isVid(f)?(extOf(f.name)||'mp4'):((f.type.split('/')[1]||'png').replace('jpeg','jpg'))):f.name);
+  addFiles(fs,names);
+});
+const mainEl=$('#main');let dragN=0;
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+mainEl.addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();dragN++;mainEl.classList.add('drop')});
+mainEl.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault()});
+mainEl.addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--dragN<=0){dragN=0;mainEl.classList.remove('drop')}});
+mainEl.addEventListener('drop',e=>{
+  if(!hasFiles(e))return;
+  e.preventDefault();dragN=0;mainEl.classList.remove('drop');
+  addFiles([...e.dataTransfer.files]);
+});
+window.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+window.addEventListener('drop',e=>{if(hasFiles(e))e.preventDefault()});
+
+/* голосовой ввод */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$('#mic').style.display='none';
+$('#mic').onclick=()=>{
+  if(!SR)return;
+  if(rec){rec.stop();return}
+  const inp=$('#inp'),base=inp.value?inp.value.replace(/\s*$/,' '):'';
+  rec=new SR();rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{
+    let fin='',it='';
+    for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else it+=r[0].transcript}
+    inp.value=base+fin+it;inp.dispatchEvent(new Event('input'));
+  };
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')warn('Нет доступа к микрофону — разрешите его в настройках браузера.')};
+  rec.onend=()=>{rec=null;$('#mic').classList.remove('rec')};
+  try{rec.start();$('#mic').classList.add('rec')}catch{rec=null}
+};
+
+/* ===== запрос к модели ===== */
+function apiMsgs(ms,prov){
+  const lim=prov==='g'?LIM_G:LIM_Z,arr=ms.filter(x=>!x.e);
+  const li=arr.map(x=>x.r==='u'&&(x.f||[]).some(f=>f.t)).lastIndexOf(true),last=arr.length-1;
+  let trunc=false;
+  const h=arr.map((x,i)=>{
     let c=x.c;const fs=x.f||[],tx=fs.filter(f=>f.t);
-    if(tx.length)c=tx.map(f=>`=== Файл: ${f.n} ===\n${f.t}\n=== конец файла ===`).join('\n\n')+'\n\n'+c;
-    return{r:x.r,c,imgs:fs.filter(f=>f.img).map(f=>f.img)};
+    if(tx.length){
+      if(i===li){
+        let left=lim;
+        c=tx.map(f=>{
+          let t=f.t,cut='';
+          if(t.length>left){t=t.slice(0,Math.max(0,left));trunc=true;cut='\n[…текст обрезан по лимиту]'}
+          left-=t.length;
+          return `=== Файл: ${f.n} ===\n${t}${cut}\n=== конец файла ===`;
+        }).join('\n\n')+'\n\n'+c;
+      }else c=`[Ранее приложены файлы: ${tx.map(f=>f.n).join(', ')} — их текст опущен]\n\n`+c;
+    }
+    return{r:x.r,c,imgs:fs.filter(f=>f.img).map(f=>f.img),vids:i===last?fs.filter(f=>f.vd).map(f=>f.vd):[]};
   });
+  return{h,trunc,docs:li>=0&&li===last};
 }
 const gi=d=>({inlineData:{mimeType:d.slice(5,d.indexOf(';')),data:d.slice(d.indexOf(',')+1)}});
-async function ask(hist,onTok,signal){
-  const S=D.s,m=curModel(),sys=S.sys+(S.sys.includes('<mp-file')?'':'\n'+FILE_RULE)+(S.sys.includes('<mp-image')?'':'\n'+IMG_RULE)+(S.think?THINK:'');
-  if(!m.id)throw new Error('Укажите ID модели в настройках');
+const mpErr=t=>{const e=new Error(t);e.mp=1;return e};
+function friendly(e){
+  if(e.mp)return e.message;
+  const s=e.status||0,b=((e.body||'')+' '+(e.message||'')).toLowerCase();
+  if(s===401||/api key not valid|invalid api key|api_key_invalid|unauthorized|authentication|incorrect api key/.test(b))return E_KEY;
+  if(s===429||/rate.?limit|quota|resource.?exhausted|too many requests|"code":"?(1302|1303|1305|1113)/.test(b))return E_LIM;
+  if(s===413||/context (length|window)|too long|too large|exceeds? (the )?(maximum|limit|max)|max(imum)?.{0,10}length|token(s)? (limit|count)|input.{0,20}(long|limit)|"code":"?1261/.test(b))return E_CTX;
+  if(s===400||/location is not supported|region|not supported in your/.test(b))return E_REG;
+  if(e.net||e instanceof TypeError||/failed to fetch|networkerror|load failed/.test(b))return E_NET;
+  if(s===403)return E_KEY;
+  return E_ANY;
+}
+const httpErr=async res=>{
+  let t='';try{t=await res.text()}catch{}
+  const e=new Error(t.slice(0,300));e.status=res.status;e.body=t.slice(0,2000);return e;
+};
+const netErr=e=>{const x=new Error(e?.message||'net');x.net=1;return x};
+async function ask(hist,cb,signal){
+  const S=D.s,m=curModel(),sys=buildSys();
+  if(!m.id)throw mpErr('Ошибка генерации: укажите ID модели в настройках.');
   let res;
   if(m.p==='g'){
-    if(!S.gk)throw new Error('Добавьте ключ Google AI Studio в настройках (⚙)');
-    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:streamGenerateContent?alt=sse`,{
-      method:'POST',signal,
-      headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},
-      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:[...x.imgs.map(gi),{text:x.c}]})),generationConfig:Object.assign({temperature:+S.temp},S.think?{}:{thinkingConfig:{thinkingBudget:0}})})
-    });
+    if(!S.gk)throw mpErr('Ошибка генерации: добавьте ключ Google AI Studio в настройках (⚙).');
+    const parts=x=>[...x.imgs.map(gi),...x.vids.map(gi),{text:x.c}];
+    try{
+      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:streamGenerateContent?alt=sse`,{
+        method:'POST',signal,
+        headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},
+        body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:parts(x)})),generationConfig:{temperature:+S.temp}})
+      });
+    }catch(e){if(e.name==='AbortError')throw e;throw netErr(e)}
   }else{
-    if(!S.zk)throw new Error('Добавьте ключ Z.ai в настройках (⚙)');
+    if(!S.zk)throw mpErr('Ошибка генерации: добавьте ключ Z.ai в настройках (⚙).');
     const zh={'Content-Type':'application/json','Authorization':'Bearer '+S.zk};
     const zmsg=x=>({role:x.r==='u'?'user':'assistant',content:x.imgs.length?[{type:'text',text:x.c},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.c});
     const zbody=mid=>JSON.stringify(Object.assign({model:mid,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(zmsg)]},S.think?{}:{thinking:{type:'disabled'}}));
+    const prox=[(S.px||'').trim(),...PROXIES].filter(Boolean);
     const zpost=async mid=>{
-      const body=zbody(mid);
-      const go=u=>fetch(u,{method:'POST',signal,headers:zh,body});
-      try{return await go(ZAI_URL)}
-      catch(e){
-        if(e.name==='AbortError')throw e;
-        if(!USE_PROXY_FALLBACK)throw new Error('Не удалось связаться с Z.ai (сеть или CORS): '+e.message);
-        try{return await go(CORS_PROXY+encodeURIComponent(ZAI_URL))}
-        catch(e2){
-          if(e2.name==='AbortError')throw e2;
-          throw new Error('Не удалось связаться с Z.ai ни напрямую, ни через прокси (сеть или CORS): '+e2.message);
-        }
+      const body=zbody(mid),tries=[ZAI_URL,...prox.map(p=>p+encodeURIComponent(ZAI_URL))];
+      let lastErr=null,lastRes=null;
+      for(let k=0;k<tries.length;k++){
+        try{
+          const r=await fetch(tries[k],{method:'POST',signal,headers:zh,body});
+          if(k>0&&!r.ok&&[403,502,503,504].includes(r.status)&&k<tries.length-1){lastRes=r;continue}
+          return r;
+        }catch(e){if(e.name==='AbortError')throw e;lastErr=e}
       }
+      if(lastRes)return lastRes;
+      throw netErr(lastErr);
     };
     let mid=m.id;
     if(hist.some(x=>x.imgs.length)&&ALT[mid])mid=VIS;
@@ -431,63 +832,143 @@ async function ask(hist,onTok,signal){
       mid=ALT[mid]||mid;
     }
   }
-  if(!res.ok){
-    if(res.status===429&&m.p==='z')throw new Error('Лимит запросов Z.ai (429): после '+MAX_RETRY+' повторов сервер всё ещё перегружен. Подождите минуту и повторите.');
-    let t=await res.text();
-    try{const j=JSON.parse(t);t=j.error?.message||t}catch{}
-    throw new Error(`Ошибка ${res.status}: ${t.slice(0,400)}`);
-  }
-  const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+  if(!res.ok)throw await httpErr(res);
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',seen=0,raw='';
   for(;;){
-    const{done,value}=await rd.read();if(done)break;
-    buf+=dec.decode(value,{stream:true});
+    let r;
+    try{r=await rd.read()}catch(e){if(e.name==='AbortError')throw e;throw netErr(e)}
+    if(r.done)break;
+    const ch=dec.decode(r.value,{stream:true});buf+=ch;
+    if(!seen&&raw.length<2e6)raw+=ch;
     let i;
     while((i=buf.indexOf('\n'))>=0){
       const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
       if(!line.startsWith('data:'))continue;
+      seen=1;
       const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;
-      try{
-        const j=JSON.parse(d);
-        if(j.error)throw new Error(j.error.message||'Ошибка модели');
-        const t=m.p==='g'?(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''):(j.choices?.[0]?.delta?.content||'');
-        if(t)onTok(t);
-      }catch(e){if(e instanceof SyntaxError)continue;throw e}
+      let j;try{j=JSON.parse(d)}catch{continue}
+      if(j.error){const er=new Error(String(j.error.message||'').slice(0,300));er.status=+j.error.code||0;er.body=JSON.stringify(j.error).slice(0,2000);throw er}
+      if(m.p==='g'){for(const p of j.candidates?.[0]?.content?.parts||[]){if(!p.text)continue;p.thought?cb.rs(p.text):cb.tok(p.text)}}
+      else{const dl=j.choices?.[0]?.delta||{};if(dl.reasoning_content)cb.rs(dl.reasoning_content);if(dl.content)cb.tok(dl.content)}
     }
   }
+  if(!seen){
+    try{
+      const j=JSON.parse(raw);
+      if(j.error){const er=new Error(String(j.error.message||'').slice(0,300));er.status=+j.error.code||0;er.body=JSON.stringify(j.error).slice(0,2000);throw er}
+      const t=j.choices?.[0]?.message?.content||(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+      if(t)cb.tok(t);
+    }catch(e){if(e.status||e.body)throw e}
+  }
+}
+
+/* статус и печать по буквам */
+function stage(a,docs,trunc){
+  const t=a.c;
+  if(t){
+    if(/<mp-pptx\b(?![\s\S]*<\/mp-pptx>)/i.test(t))return 'Создаю презентацию...';
+    if(/<mp-docx\b(?![\s\S]*<\/mp-docx>)/i.test(t))return 'Создаю документ...';
+    if(/<mp-xlsx\b(?![\s\S]*<\/mp-xlsx>)/i.test(t))return 'Создаю таблицу...';
+    if(/<mp-file\b(?![\s\S]*<\/mp-file>)/i.test(t))return 'Создаю файл...';
+    if(/<mp-image\b(?![\s\S]*<\/mp-image>)/i.test(t)&&!/<mp-image[^>]*>\s*<\/mp-image>\s*$/i.test(t))return 'Создаю изображение...';
+    return 'Пишу ответ...';
+  }
+  if(trunc)return 'Файл большой, анализирую доступный фрагмент...';
+  if(a.rs)return 'Размышляю...';
+  if(docs)return 'Читаю документ...';
+  return 'Думаю...';
+}
+function typer(a,el,docs,trunc){
+  const bd=el.querySelector('.bd'),st=el.querySelector('.st'),sl=el.querySelector('.sl'),rs=el.querySelector('.rs'),box=$('#msgs');
+  let shown=0,fin=false,stopped=false,dirty=false,last=0,lastU=0,lastRs=0,lastLbl='',done;
+  const near=()=>box.scrollHeight-box.scrollTop-box.clientHeight<160;
+  const draw=()=>{const nb=near();fill(bd,a.c.slice(0,shown));dirty=false;if(nb)box.scrollTop=box.scrollHeight};
+  const upd=now=>{
+    if(now-lastU<100)return;lastU=now;
+    const l=stage(a,docs,trunc);if(l!==lastLbl){lastLbl=l;sl.textContent=l}
+    if(a.rs.length!==lastRs){lastRs=a.rs.length;const nb=rs.scrollHeight-rs.scrollTop-rs.clientHeight<40;rs.textContent=a.rs;if(nb)rs.scrollTop=rs.scrollHeight}
+  };
+  const tick=now=>{
+    if(stopped)return;
+    upd(now);
+    if(shown<a.c.length){
+      shown+=Math.max(1,Math.ceil((a.c.length-shown)/25));dirty=true;
+      if(now-last>=(shown>4000?60:30)){last=now;draw()}
+    }else if(dirty)draw();
+    else if(fin){st.classList.add('done');sl.textContent='Готово';done();return}
+    requestAnimationFrame(tick);
+  };
+  return{
+    start:()=>new Promise(r=>{done=r;requestAnimationFrame(tick)}),
+    finish:()=>{fin=true},
+    stop:()=>{stopped=true;a.c=a.c.slice(0,shown);done&&done()}
+  };
+}
+async function gen(c){
+  busy=new AbortController();t0=Date.now();
+  const mm=curModel(),{h,trunc,docs}=apiMsgs(c.m.slice(),mm.p);
+  const a={r:'a',c:'',rs:'',ts:Date.now()};
+  live=a;c.m.push(a);save();render();renderList();
+  const el=$('#msgs').lastChild,ty=typer(a,el,docs,trunc),run=ty.start();
+  let err=null,aborted=false;
+  try{
+    await ask(h,{tok:t=>{a.c+=t},rs:t=>{a.rs+=t}},busy.signal);
+    if(!a.c.trim())throw mpErr(E_EMP);
+  }catch(e){if(e.name==='AbortError')aborted=true;else err=e}
+  if(aborted)ty.stop();else ty.finish();
+  await run;
+  live=null;busy=null;
+  const idx=c.m.indexOf(a);
+  if(a.rs.length>20000)a.rs=a.rs.slice(-20000);
+  if(aborted){if(!a.c&&idx>=0)c.m.splice(idx,1)}
+  else if(err){
+    const msg=friendly(err);
+    if(a.c)c.m.push({r:'a',e:1,c:msg,ts:Date.now()});
+    else{a.e=1;a.c=msg;a.rs=''}
+  }
+  a.ts=Date.now();save();render();renderList();
 }
 async function send(){
   if(busy){if(Date.now()-t0>600)busy.abort();return}
   const inp=$('#inp'),text=inp.value.trim();
   if(!text&&!pend.length)return;
-  busy=new AbortController();t0=Date.now();
+  if(curModel().p==='z'&&pend.some(f=>f.vid)){warn(W_VID);return}
   const c=chat()||newChat();
-  const u={r:'u',c:text||(pend.every(f=>f.img)?'Опиши изображение и выдели главное.':'Проанализируй файл.'),f:pend.slice(),ts:Date.now()};
+  if(editIdx!==null&&c.m[editIdx])c.m.length=editIdx;
+  cancelEdit();
+  const u={r:'u',c:text||(pend.some(f=>f.vid)?'Опиши видео и выдели главное.':pend.every(f=>f.img)?'Опиши изображение и выдели главное.':'Проанализируй файл.'),f:pend.slice(),ts:Date.now()};
   c.m.push(u);
   if(!D.chats.includes(c)){D.chats.unshift(c);draft=null}
   if(c.m.length===1)c.t=(text||pend[0].n).slice(0,40);
   pend=[];renderFiles();inp.value='';inp.style.height='auto';
-  const a={r:'a',c:'',ts:Date.now()};
-  const hist=apiMsgs(c.m.slice());
-  c.m.push(a);save();render();renderList();
-  const box=$('#msgs'),el=box.lastChild;
-  el.innerHTML='<span class="dots"></span>';
-  $('#send').textContent='■';
-  let last=0;
-  try{
-    await ask(hist,t=>{
-      a.c+=t;
-      const n=Date.now();
-      if(n-last>80){last=n;fill(el,a.c);box.scrollTop=box.scrollHeight}
-    },busy.signal);
-    if(!a.c)throw new Error('Модель вернула пустой ответ. Попробуйте ещё раз или смените модель.');
-  }catch(e){
-    if(e.name==='AbortError'){if(!a.c)c.m.pop()}
-    else{a.e=1;a.c=(a.c?a.c+'\n\n':'')+e.message}
-  }
-  a.ts=Date.now();busy=null;save();render();renderList();
+  await gen(c);
 }
+function regen(i){
+  if(busy)return;
+  const c=chat();if(!c||!c.m[i])return;
+  c.m.length=i;
+  while(c.m.length&&c.m[c.m.length-1].r!=='u')c.m.pop();
+  if(!c.m.length)return;
+  if(curModel().p==='z'&&(c.m[c.m.length-1].f||[]).some(f=>f.vd)){warn(W_VID);render();return}
+  gen(c);
+}
+function cancelEdit(){editIdx=null;$('#eb').hidden=true}
+function startEdit(i){
+  if(busy)return;
+  const c=chat(),m=c&&c.m[i];if(!m||m.r!=='u')return;
+  editIdx=i;
+  const inp=$('#inp');inp.value=m.c;inp.dispatchEvent(new Event('input'));
+  pend=(m.f||[]).filter(f=>!f.gone);renderFiles();
+  $('#eb').hidden=false;inp.focus();
+}
+$('#ebx').onclick=()=>{cancelEdit();$('#inp').value='';pend=[];renderFiles()};
+$('#msgs').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.dataset.i;
+  if(b.dataset.act==='regen')regen(i);else if(b.dataset.act==='edit')startEdit(i);
+};
 
-/* события */
+/* ===== события ===== */
 $('#send').onclick=send;
 $('#inp').onkeydown=e=>{
   if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
@@ -495,28 +976,33 @@ $('#inp').onkeydown=e=>{
   if(matchMedia('(min-width:769px)').matches){e.preventDefault();send()}
 };
 $('#inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'};
-$('#model').onchange=e=>{D.s.model=e.target.value;save();if(e.target.value==='custom'&&!D.s.custom)openCfg()};
+$('#model').onchange=e=>{
+  D.s.model=e.target.value;save();
+  if(e.target.value==='custom'&&!D.s.custom)openCfg();
+  if(curModel().p==='z'&&pend.some(f=>f.vid))warn(W_VID);
+};
 const drawer=$('#drawer');
 $('#menu').onclick=()=>{renderList();drawer.classList.add('on')};
 $('#bk').onclick=()=>drawer.classList.remove('on');
-$('#new').onclick=()=>{newChat();drawer.classList.remove('on');render();renderList()};
+$('#new').onclick=()=>{if(busy)return;newChat();drawer.classList.remove('on');render();renderList()};
 $('#q').oninput=renderList;
 $('#list').onclick=e=>{
   const del=e.target.dataset.del;
   if(del){
+    if(busy)return;
     if(!confirm('Удалить этот чат?'))return;
     D.chats=D.chats.filter(c=>c.id!==del);
     if(D.cur===del)newChat();
     save();renderList();render();return;
   }
   const it=e.target.closest('.ci');
-  if(it){draft=null;D.cur=it.dataset.id;save();drawer.classList.remove('on');render();renderList()}
+  if(it&&!busy){draft=null;D.cur=it.dataset.id;cancelEdit();save();drawer.classList.remove('on');render();renderList()}
 };
 const dlg=$('#dlg');
 function openCfg(){
   const S=D.s;
-  $('#gk').value=S.gk;$('#zk').value=S.zk;$('#cm').value=S.custom;$('#th').checked=S.think;
-  $('#tp').value=S.temp;$('#tv').textContent=S.temp;$('#sp').value=S.sys;
+  $('#gk').value=S.gk;$('#zk').value=S.zk;$('#px').value=S.px;$('#cm').value=S.custom;$('#th').checked=S.think;
+  $('#tp').value=S.temp;$('#tv').textContent=S.temp;$('#ab').value=S.about;$('#sp').value=S.sys;
   dlg.showModal();
 }
 $('#cfg').onclick=openCfg;
@@ -524,15 +1010,12 @@ $('#tp').oninput=e=>$('#tv').textContent=e.target.value;
 $('#rs').onclick=()=>$('#sp').value=DEF_SYS;
 $('#ok2').onclick=()=>{
   const S=D.s;
-  S.gk=$('#gk').value.trim();S.zk=$('#zk').value.trim();S.custom=$('#cm').value.trim();
-  S.think=$('#th').checked;S.temp=+$('#tp').value;S.sys=$('#sp').value.trim()||DEF_SYS;
+  S.gk=$('#gk').value.trim();S.zk=$('#zk').value.trim();S.px=$('#px').value.trim();S.custom=$('#cm').value.trim();
+  S.think=$('#th').checked;S.temp=+$('#tp').value;S.about=$('#ab').value.trim();S.sys=$('#sp').value.trim()||DEF_SYS;
   save();dlg.close();
 };
 $('#ex').onclick=()=>{
-  const b=new Blob([JSON.stringify({app:'mp-ai',v:1,data:D})],{type:'application/json'});
-  const u=URL.createObjectURL(b),a=document.createElement('a');
-  a.href=u;a.download='mp-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),4000);
+  saveBlob(new Blob([JSON.stringify({app:'mp-ai',v:1,data:D})],{type:'application/json'}),'mp-ai-backup-'+new Date().toISOString().slice(0,10)+'.json');
 };
 $('#im').onclick=()=>$('#imf').click();
 $('#imf').onchange=async e=>{
@@ -542,12 +1025,13 @@ $('#imf').onchange=async e=>{
     if(!x||!Array.isArray(x.chats))throw new Error('в файле нет чатов MP AI');
     if(!confirm('Заменить все чаты и настройки на этом устройстве данными из файла?'))return;
     D={chats:x.chats,cur:null,s:Object.assign({},D.s,x.s||{})};
-    delete D.s.ok;
+    delete D.s.ok;fixSys();
     if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
     save();newChat();renderModels();render();renderList();dlg.close();
   }catch(err){alert('Не удалось импортировать: '+err.message)}
 };
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pvw').hidden)$('#pvx').click()});
 
 newChat();renderModels();render();renderList();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
