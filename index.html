@@ -124,6 +124,8 @@ const DEF_SYS=`Ты — точный и дотошный ассистент. П�
 7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
 const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
+const CORS_PROXY='https://corsproxy.io/?';
+const USE_PROXY_FALLBACK=true;
 const MODELS=[
  {id:'glm-4.5-flash',n:'Z.ai GLM-4.5-Flash (Без VPN)',p:'z'},
  {id:'glm-4-flash',n:'Z.ai GLM-4-Flash (Без VPN)',p:'z'},
@@ -243,11 +245,19 @@ async function ask(hist,onTok,signal){
     });
   }else{
     if(!S.zk)throw new Error('Добавьте ключ Z.ai в настройках (⚙)');
-    res=await fetch(ZAI_URL,{
-      method:'POST',signal,
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.zk},
-      body:JSON.stringify(Object.assign({model:m.id,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]},S.think?{}:{thinking:{type:'disabled'}}))
-    });
+    const zh={'Content-Type':'application/json','Authorization':'Bearer '+S.zk};
+    const zb=JSON.stringify(Object.assign({model:m.id,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]},S.think?{}:{thinking:{type:'disabled'}}));
+    const post=u=>fetch(u,{method:'POST',signal,headers:zh,body:zb});
+    try{res=await post(ZAI_URL)}
+    catch(e){
+      if(e.name==='AbortError')throw e;
+      if(!USE_PROXY_FALLBACK)throw new Error('Не удалось связаться с Z.ai (сеть или CORS): '+e.message);
+      try{res=await post(CORS_PROXY+encodeURIComponent(ZAI_URL))}
+      catch(e2){
+        if(e2.name==='AbortError')throw e2;
+        throw new Error('Не удалось связаться с Z.ai ни напрямую, ни через прокси (сеть или CORS): '+e2.message);
+      }
+    }
   }
   if(!res.ok){
     let t=await res.text();
