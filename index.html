@@ -196,6 +196,8 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>window.JSZip||document.write('<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
+<script>window.docx||document.write('<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"><\/script>')</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -209,7 +211,7 @@ const OLD_ID=`Тебя зовут MP AI. Ты персональный умны�
 const OLD_ID2=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с представления и не упоминай своё имя в обычных диалогах: отвечай сразу по делу. Говори, что ты MP AI, только если пользователь прямо спрашивает, кто ты или как тебя зовут. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
 const ID_RULE=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с «Я MP AI» и вообще с представления: отвечай сразу по делу. Называй себя MP AI только в ответ на прямой вопрос пользователя о твоём имени или о том, кто ты. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
 const FILE_RULE=`8. Создание файлов (строго по явной просьбе): создавай файлы (<mp-file>, <mp-pptx>, <mp-docx>, <mp-xlsx>) ТОЛЬКО тогда, когда пользователь явно просит создать файл, документ, презентацию, таблицу или готовый скрипт/сайт. На обычные вопросы, просьбы написать слово, текст или ответ в чат отвечай обычным текстом без файлов. Для текстовых файлов и кода (.txt, .md, .csv, .html, .svg, .js, .py, .json и т.п.) выведи содержимое целиком строго внутри тега <mp-file name="имя_файла.расширение">содержимое</mp-file> (без markdown-ограды вокруг тега): приложение покажет кнопки «Скачать файл» и «Открыть». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем. Вне тега коротко поясни, что сделано. Никогда не пиши, что не умеешь создавать файлы.`;
-const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> — внутри тега СТРОГО валидный JSON-массив слайдов (6–12 слайдов, короткие пункты); ЗАПРЕЩЕНО писать внутри XML, OOXML, HTML или markdown. Документ Word: <mp-docx name="имя.docx">чистый текст с переносами строк (можно «# Заголовок», «## Подзаголовок», «- пункт», **жирный**)</mp-docx> — без XML-разметки и без HTML. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
+const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> — внутри тега СТРОГО валидный JSON-массив слайдов (6–12 слайдов, короткие пункты); ЗАПРЕЩЕНО писать внутри XML, OOXML, HTML или markdown. Внутри <mp-pptx> не используй LaTeX и символы $ и $$: формулы пиши обычными символами Unicode (CO₂, H₂O, O₂, x²). Не добавляй в текст слайдов префиксы «title:» и «author:». Документ Word: <mp-docx name="имя.docx">чистый текст с переносами строк (можно «# Заголовок», «## Подзаголовок», «- пункт», **жирный**)</mp-docx> — без XML-разметки и без HTML. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
 const IMG_RULE=`10. Генерация изображений: когда пользователь просит нарисовать, сгенерировать картинку, арт, иллюстрацию или фото, не отказывай. Составь подробный промпт на английском (сюжет, стиль, композиция, освещение, детали) и выведи строго тег <mp-image prompt="подробный английский промпт"></mp-image>. Не используй двойные кавычки внутри prompt. Вне тега коротко опиши, что нарисовано. Один тег на одну картинку.`;
 const CODE_RULE=`11. Код (игры, сайты, скрипты): сначала тщательно продумай логику, состояние и обработчики событий, проверь, что каждая кнопка и механика работает с первого раза без багов, и только потом выводи готовый код целиком.`;
 const MATH_RULE=`12. Формулы: математику и химию пиши в LaTeX — встроенные между $...$, отдельные строки между $$...$$ (химию через \\ce{H2O}). Не пиши формулы обычным текстом.`;
@@ -275,7 +277,7 @@ try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
 D=D||{chats:[],cur:null,s:{}};
 D.s=Object.assign({gk:'',zk:'',px:'',about:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
 delete D.s.ok;
-function fixSys(){const x=D.s.sys||'';if(!x||x.includes('8. Создание и правка файлов')||(x.includes('9. Презентации')&&!x.includes('чистый текст с переносами'))||x.includes(OLD_ID2))D.s.sys=DEF_SYS;else D.s.sys=x.split(OLD_ID).join('').trim()||DEF_SYS}
+function fixSys(){const x=D.s.sys||'';if(!x||x.includes('8. Создание и правка файлов')||(x.includes('9. Презентации')&&!x.includes('Unicode'))||x.includes(OLD_ID2))D.s.sys=DEF_SYS;else D.s.sys=x.split(OLD_ID).join('').trim()||DEF_SYS}
 fixSys();
 if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
 function dropOldImg(){for(const c of [...D.chats].reverse())for(const m of c.m)for(const f of m.f||[])if(f.img||f.t){if(f.img)f.gi=1;f.img=null;f.t=null;f.gone=1;return true}return false}
@@ -356,9 +358,19 @@ const KIND_EXT={file:'txt',pptx:'pptx',docx:'docx',xlsx:'xlsx'};
 const KIND_IC={pptx:'📽',docx:'📘',xlsx:'📗'};
 const KIND_BTN={pptx:'Скачать PPTX',docx:'Скачать DOCX',xlsx:'Скачать XLSX'};
 function loose(c){return JSON.parse(c.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,''))}
+const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function cs(t){
+  return String(t).replace(/\$+/g,'')
+    .replace(/^\s*(?:title|subtitle|author|authors|автор)\s*:\s*/i,'')
+    .replace(/\\(?:ce|text|mathrm|mathbf|textbf)\{([^}]*)\}/g,'$1')
+    .replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\(?:to|rightarrow)\b/g,'→')
+    .replace(/_\{?(\d+)\}?/g,(_,d)=>[...d].map(c=>SUBD[c]).join(''))
+    .replace(/\^\{?(\d+)\}?/g,(_,d)=>[...d].map(c=>SUPD[c]).join(''))
+    .trim();
+}
 function textSlides(c){
   const sl=[];let cur=null;
-  const clean=t=>String(t||'').replace(/\*\*/g,'').replace(/^#+\s*/,'').trim();
+  const clean=t=>cs(String(t||'').replace(/\*\*/g,'').replace(/^#+\s*/,''));
   const push=()=>{if(cur&&(cur.title||cur.bullets.length))sl.push(cur);cur=null};
   for(const raw of c.split(/\r?\n/)){
     const l=raw.trim();
@@ -394,7 +406,7 @@ function slidesOf(c){
     if(v==null)return[];
     if(Array.isArray(v))return v.flatMap(toLines);
     if(typeof v==='object')return toLines(v.text??v.content??v.body??v.bullets??v.title??Object.values(v));
-    return String(v).split(/\r?\n/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim()).filter(Boolean);
+    return String(v).split(/\r?\n/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*/g,'')).map(cs).filter(Boolean);
   };
   return sl.map(x=>{
     if(typeof x==='string'){const l=toLines(x);return{title:l[0]||'',bullets:l.slice(1)}}
@@ -412,26 +424,38 @@ async function buildPptx(f){
   const ex=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const GRP='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
   const BG='<p:bg><p:bgPr><a:solidFill><a:srgbClr val="0A0A0A"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
-  const rect=(id,x,y,w,h,c)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${c}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ru-RU"/></a:p></p:txBody></p:sp>`;
+  const fx=c=>c.includes('|')?`<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:srgbClr val="${c.split('|')[0]}"/></a:gs><a:gs pos="100000"><a:srgbClr val="${c.split('|')[1]}"/></a:gs></a:gsLst><a:lin ang="0" scaled="0"/></a:gradFill>`:`<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`;
+  const bgOf=c=>`<p:bg><p:bgPr>${fx(c)}<a:effectLst/></p:bgPr></p:bg>`;
+  const rect=(id,x,y,w,h,c,o)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="${o&&o.rr?'roundRect':'rect'}"><a:avLst>${o&&o.rr?'<a:gd name="adj" fmla="val 2500"/>':''}</a:avLst></a:prstGeom>${fx(c)}${o&&o.ln?`<a:ln w="9525"><a:solidFill><a:srgbClr val="${o.ln}"/></a:solidFill></a:ln>`:'<a:ln><a:noFill/></a:ln>'}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ru-RU"/></a:p></p:txBody></p:sp>`;
   const run=(t,sz,col,b)=>`<a:r><a:rPr lang="ru-RU" sz="${sz}" b="${b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr><a:t>${ex(t)}</a:t></a:r>`;
   const tbox=(id,x,y,w,h,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
   const para=(t,sz,col,b,algn)=>`<a:p><a:pPr algn="${algn||'l'}"/>${run(t,sz,col,b)}</a:p>`;
-  const bul=t=>`<a:p><a:pPr marL="342900" indent="-342900"><a:spcAft><a:spcPts val="1000"/></a:spcAft><a:buClr><a:srgbClr val="4FB3B8"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/></a:pPr>${run(t,2200,'E8E8E8',0)}</a:p>`;
+  const bul=(t,sz)=>`<a:p><a:pPr marL="342900" indent="-342900"><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="1200"/></a:spcAft><a:buClr><a:srgbClr val="0D9488"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/></a:pPr>${run(t,sz,'1E293B',0)}</a:p>`;
   const slideXml=(x,i)=>{
-    const first=i===0&&!x.bullets.length;
-    let s=rect(2,0,0,228600,6858000,'4FB3B8');
-    if(first){
-      s+=tbox(3,731520,2103120,10728960,1463040,para(x.title,4400,'FFFFFF',1),'b');
-      s+=rect(4,822960,3703320,1828800,54864,'4FB3B8');
+    const ttl=i===0&&x.bullets.length<=3;
+    let s,bg;
+    if(ttl){
+      bg=bgOf('0F172A|1E1B4B');
+      s=rect(2,0,0,12192000,91440,'14B8A6|8B5CF6');
+      s+=tbox(3,914400,1737360,10363200,1737360,para(x.title,3600,'FFFFFF',1,'ctr'),'b');
+      s+=rect(4,4724400,3611880,2743200,73152,'14B8A6|8B5CF6');
+      if(x.bullets.length)s+=tbox(5,1524000,3840480,9144000,1371600,x.bullets.map(b=>para(b,2000,'CBD5E1',0,'ctr')).join(''),'t');
+      s+=rect(6,0,6766560,12192000,91440,'8B5CF6|14B8A6');
     }else{
-      s+=tbox(3,731520,365760,10728960,1097280,para(x.title,3200,'FFFFFF',1),'ctr');
-      s+=rect(4,822960,1508760,1463040,54864,'4FB3B8');
-      if(x.bullets.length)s+=tbox(5,731520,1783080,10728960,4389120,x.bullets.map(bul).join(''),'t');
+      bg=bgOf('F8FAFC');
+      const n=x.bullets.length,tot=x.bullets.reduce((a,b)=>a+b.length,0);
+      const sz=(n>9||tot>1100)?1500:(n>7||tot>800)?1600:1800;
+      s=rect(2,0,0,12192000,1143000,'E2E8F0');
+      s+=rect(3,0,0,12192000,91440,'14B8A6|8B5CF6');
+      s+=tbox(4,640080,182880,10911840,868680,para(x.title,2400,'0F172A',1),'ctr');
+      s+=rect(5,640080,1417320,10911840,4709160,'FFFFFF',{rr:1,ln:'CBD5E1'});
+      if(n)s+=tbox(6,914400,1600200,10363200,4343400,x.bullets.map(b=>bul(b,sz)).join(''),'t');
+      s+=tbox(7,10515600,6309360,1219200,365760,para(String(i+1),1200,'64748B',0,'r'),'ctr');
     }
-    s+=tbox(6,10881360,6309360,1005840,365760,para(String(i+1),1200,'8E8E93',0,'r'),'ctr');
-    return H+`<p:sld ${NS}><p:cSld>${BG}<p:spTree>${GRP}${s}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+    return H+`<p:sld ${NS}><p:cSld>${bg}<p:spTree>${GRP}${s}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
   };
-  const fills='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+  
+const fills='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
   const ln='<a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>';
   const ef='<a:effectStyle><a:effectLst/></a:effectStyle>';
   const clr=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
@@ -457,7 +481,7 @@ async function buildPptx(f){
   });
   return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});
 }
-async function buildDocx(f){
+async function buildDocxZip(f){
   if(!window.JSZip)throw new Error('JSZip не загрузился — проверьте интернет');
   let c=f.c;
   if(/<\?xml|<\/?w:[a-z]/i.test(c)){
@@ -476,11 +500,29 @@ async function buildDocx(f){
   }).join('');
   const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const z=new JSZip();const zf=z.file.bind(z);z.file=(a,b)=>zf(a,b,{createFolders:false});
-  z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/_rels/document.xml.rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/></Types>');
+  z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/_rels/document.xml.rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
   z.file('_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>');
+  z.file('word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml',H+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>');
   z.file('word/document.xml',H+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
   return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
+}
+async function buildDocx(f){
+  if(!window.docx)return buildDocxZip(f);
+  try{
+    if(/<\?xml|<\/?w:[a-z]/i.test(f.c))return buildDocxZip(f);
+    const{Document,Packer,Paragraph,TextRun,HeadingLevel}=docx;
+    const runs=s=>s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>/^\*\*[^*]+\*\*$/.test(x)?new TextRun({text:x.slice(2,-2),bold:true}):new TextRun(x));
+    const H=[HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3];
+    const ps=f.c.split(/\r?\n/).map(l=>{
+      let m;
+      if(m=/^(#{1,3})\s+(.*)/.exec(l))return new Paragraph({heading:H[m[1].length-1],children:runs(m[2]),spacing:{before:240,after:120}});
+      if(m=/^\s*[-*•]\s+(.*)/.exec(l))return new Paragraph({children:runs(m[1]),bullet:{level:0}});
+      return new Paragraph({children:runs(l),spacing:{after:120}});
+    });
+    const doc=new Document({styles:{default:{document:{run:{font:'Calibri',size:24}}}},sections:[{children:ps}]});
+    return await Packer.toBlob(doc);
+  }catch(e){return buildDocxZip(f)}
 }
 function buildXlsx(f){
   if(!window.XLSX)throw new Error('SheetJS не загрузился — проверьте интернет');
@@ -529,7 +571,7 @@ function fileCard(f){
       const t=b.textContent;b.disabled=true;b.textContent='Собираю…';
       try{
         const blob=f.k==='pptx'?await buildPptx(f):f.k==='docx'?await buildDocx(f):buildXlsx(f);
-        saveBlob(blob,f.n.replace(/[\\/:*?"<>|]+/g,'_'));
+        saveBlob(new Blob([blob],{type:'application/octet-stream'}),f.n.replace(/[\\/:*?"<>|]+/g,'_'));
       }catch(e){warn('Не удалось собрать файл: '+(e.message||'ошибка').slice(0,120))}
       b.textContent=t;b.disabled=false;
     };
