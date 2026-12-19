@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e6b70">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>AI Чат</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{--bg:#e9eef1;--panel:#f8fafb;--ink:#17232b;--mute:#5d6e78;--line:#cfd9de;--acc:#0e6b70;--acc-ink:#fff;--me:#d3e6e7;--code:#0f1d24;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#152027;--panel:#1c2a32;--ink:#e3ecef;--mute:#8ea1aa;--line:#2f414b;--acc:#4fb3b8;--acc-ink:#07242a;--me:#23424a;--code:#0c161b;--err:#f2b8b5}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+header{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.ib:active{background:var(--line)}
+#model{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;font-weight:600}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;scroll-behavior:smooth}
+.m{max-width:100%;margin:0 0 14px}
+.m.u{background:var(--me);border-radius:16px 16px 4px 16px;padding:9px 13px;margin-left:12%;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.a{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+.m.a.err{color:var(--err);font-family:inherit;font-size:15px}
+.m.a>*:first-child{margin-top:0}.m.a p{margin:.6em 0}
+.m.a pre{background:var(--code);border-radius:12px;overflow-x:auto;margin:.7em 0;position:relative}
+.m.a pre code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;display:block;background:none}
+.m.a :not(pre)>code{font:.85em ui-monospace,Menlo,Consolas,monospace;background:var(--line);padding:1px 5px;border-radius:5px}
+.cp{position:absolute;top:6px;right:6px;font:12px system-ui;color:#c5d3d9;background:#ffffff1f;border-radius:8px;padding:3px 9px}
+.tw{overflow-x:auto;margin:.7em 0}
+table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--line)}
+.fc{display:inline-block;font:13px system-ui;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
+.empty{margin:18vh 10px 0;color:var(--mute);text-align:center}
+.empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+#files{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
+#files .fc{margin:6px 0 0}#files .fc button{margin-left:6px;color:var(--mute)}
+footer{padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--panel);border-top:1px solid var(--line)}
+.row{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
+#inp{flex:1;min-height:42px;max-height:160px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;outline:none}
+#inp:focus{border-color:var(--acc)}
+#send{width:42px;height:42px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-size:20px;flex:none}
+#drawer{position:fixed;inset:0;z-index:5;display:none}
+#drawer.on{display:flex}
+#drawer .bk{flex:1;background:#0008}
+#drawer .pn{order:-1;width:min(82vw,320px);background:var(--panel);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px}
+#new{background:var(--acc);color:var(--acc-ink);border-radius:12px;padding:11px;font-weight:600;margin-bottom:8px}
+#list{flex:1;overflow-y:auto}
+.ci{display:flex;align-items:center;border-radius:10px}
+.ci.on{background:var(--me)}
+.ci span{flex:1;padding:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci button{padding:10px 12px;color:var(--mute)}
+dialog{width:min(94vw,520px);max-height:90vh;border:0;border-radius:18px;background:var(--panel);color:var(--ink);padding:16px;overflow-y:auto}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 10px}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--mute)}
+dialog input[type=password],dialog input[type=text],dialog textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px}
+dialog textarea{min-height:170px;font-size:14px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+dialog input[type=range]{width:100%;accent-color:var(--acc)}
+.bt{border-radius:10px;padding:10px 14px;background:var(--line);font-weight:600}
+.bt.p{background:var(--acc);color:var(--acc-ink)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.dots::after{content:"…";animation:b 1s steps(3) infinite}
+@keyframes b{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){#msgs{scroll-behavior:auto}.dots::after{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="menu" aria-label="Чаты">☰</button>
+  <select id="model" aria-label="Модель"></select>
+  <button class="ib" id="cfg" aria-label="Настройки">⚙</button>
+</header>
+<div id="msgs"></div>
+<footer>
+  <div id="files"></div>
+  <div class="row">
+    <button class="ib" id="clip" aria-label="Прикрепить файл">📎</button>
+    <textarea id="inp" rows="1" placeholder="Сообщение"></textarea>
+    <button id="send" aria-label="Отправить">➤</button>
+  </div>
+  <input type="file" id="fi" multiple hidden accept=".pdf,.txt,.csv,.docx,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
+</footer>
+<div id="drawer"><div class="pn"><button id="new">Новый чат</button><div id="list"></div></div><div class="bk" id="bk"></div></div>
+
+<dialog id="dlg">
+  <h3>Настройки</h3>
+  <label>Ключ Google AI Studio <small>для моделей Gemini</small></label>
+  <input type="password" id="gk" autocomplete="off" placeholder="AIza…">
+  <label>Ключ OpenRouter <small>для Nemotron, GLM и других</small></label>
+  <input type="password" id="ok" autocomplete="off" placeholder="sk-or-…">
+  <label>Свой ID модели <small>выберите в списке «Свой ID»; для Gemini — gemini-…, для остальных — ID с OpenRouter</small></label>
+  <input type="text" id="cm" autocomplete="off" autocapitalize="off" placeholder="например, deepseek/deepseek-r1:free">
+  <div class="sw"><span>Режим глубокого анализа (Thinking)</span><input type="checkbox" id="th"></div>
+  <label>Температура: <span id="tv"></span> <small>ниже — точнее, выше — креативнее</small></label>
+  <input type="range" id="tp" min="0" max="1.5" step="0.1">
+  <label>Системный промпт</label>
+  <textarea id="sp"></textarea>
+  <div class="acts"><button class="bt" id="rs">Сбросить промпт</button><button class="bt p" id="ok2">Сохранить</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const DEF_SYS=`Ты — точный и дотошный ассистент. Правила:
+1. Начинай сразу с сути. Никаких вступлений вроде «Отличный вопрос», пересказа вопроса и итоговой воды в конце.
+2. Будь конкретным: цифры, названия, примеры, шаги, готовый код. Никаких общих фраз и банальных советов.
+3. Рассуждай логично и последовательно. Если данных не хватает — скажи, каких именно, и задай один уточняющий вопрос.
+4. Не выдумывай факты, источники, ссылки, цитаты и API. Если не уверен — напиши «не уверен» и объясни, в чём сомнение.
+5. Перед выводом сверь числа, даты, формулы и код; найденные ошибки исправь молча.
+6. Если приложен файл — отвечай строго по нему и указывай, где в тексте это нашёл. Если ответа в файле нет — так и скажи.
+7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.`;
+const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
+const MODELS=[
+ {id:'gemini-2.5-pro',n:'Gemini 2.5 Pro',p:'g'},
+ {id:'gemini-2.5-flash',n:'Gemini 2.5 Flash',p:'g'},
+ {id:'nvidia/nemotron-3-ultra-550b-a55b:free',n:'NVIDIA Nemotron 550B',p:'o'},
+ {id:'z-ai/glm-5.3:free',n:'Z.ai GLM 5.3',p:'o'}
+];
+const MAXF=300000;
+let D;
+try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
+D=D||{chats:[],cur:null,s:{}};
+D.s=Object.assign({gk:'',ok:'',model:'gemini-2.5-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
+const save=()=>{try{localStorage.setItem('aichat',JSON.stringify(D))}catch(e){alert('Не удалось сохранить: память браузера заполнена. Удалите старые чаты.')}};
+let pend=[],busy=null;
+
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chat=()=>D.chats.find(c=>c.id===D.cur);
+function newChat(){const c={id:Date.now().toString(36),t:'Новый чат',m:[]};D.chats.unshift(c);D.cur=c.id;save();return c}
+function curModel(){
+  const id=D.s.model;
+  if(id==='custom'){const c=D.s.custom.trim();return{id:c,n:c||'Свой ID',p:/^gemini/i.test(c)&&!c.includes('/')?'g':'o'}}
+  return MODELS.find(m=>m.id===id)||MODELS[1];
+}
+function md(t){
+  if(!window.marked)return esc(t).replace(/\n/g,'<br>');
+  let h=marked.parse(t,{breaks:true,gfm:true});
+  if(window.DOMPurify)h=DOMPurify.sanitize(h);
+  return h;
+}
+function fill(el,t){
+  el.innerHTML=md(t);
+  el.querySelectorAll('table').forEach(tb=>{const w=document.createElement('div');w.className='tw';tb.replaceWith(w);w.appendChild(tb)});
+  el.querySelectorAll('pre').forEach(p=>{
+    const c=p.querySelector('code');
+    if(c&&window.hljs)try{hljs.highlightElement(c)}catch{}
+    const b=document.createElement('button');b.className='cp';b.textContent='Копировать';
+    b.onclick=()=>{navigator.clipboard.writeText(c?c.innerText:p.innerText).then(()=>{b.textContent='Готово';setTimeout(()=>b.textContent='Копировать',1200)})};
+    p.appendChild(b);
+  });
+}
+function bubble(m){
+  const d=document.createElement('div');
+  if(m.r==='u'){
+    d.className='m u';
+    d.innerHTML=(m.f||[]).map(f=>`<span class="fc">📄 ${esc(f.n)}</span>`).join('')+(m.f&&m.f.length?'<br>':'')+esc(m.c);
+  }else{d.className='m a'+(m.e?' err':'');m.e?d.textContent=m.c:fill(d,m.c)}
+  return d;
+}
+function render(){
+  const box=$('#msgs'),c=chat();box.innerHTML='';
+  if(!c||!c.m.length){box.innerHTML='<div class="empty"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы — через скрепку.</div>'}
+  else c.m.forEach(m=>box.appendChild(bubble(m)));
+  box.scrollTop=box.scrollHeight;
+  $('#send').textContent=busy?'■':'➤';
+}
+function renderModels(){
+  const s=$('#model');
+  s.innerHTML=MODELS.map(m=>`<option value="${m.id}">${m.n}</option>`).join('')+'<option value="custom">Свой ID…</option>';
+  s.value=D.s.model;
+}
+function renderList(){
+  $('#list').innerHTML=D.chats.map(c=>`<div class="ci${c.id===D.cur?' on':''}" data-id="${c.id}"><span>${esc(c.t)}</span><button data-del="${c.id}" aria-label="Удалить">✕</button></div>`).join('')||'<p style="color:var(--mute);padding:8px">Пока пусто</p>';
+}
+function renderFiles(){
+  $('#files').innerHTML=pend.map((f,i)=>`<span class="fc">📄 ${esc(f.n)}<button data-rm="${i}" aria-label="Убрать">✕</button></span>`).join('');
+}
+
+/* файлы */
+async function readFile(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  let t='';
+  if(ext==='pdf'){
+    if(!window.pdfjsLib)throw new Error('pdf.js не загрузился — проверьте интернет');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    for(let i=1;i<=pdf.numPages;i++){
+      const pg=await pdf.getPage(i),tc=await pg.getTextContent();
+      t+=`\n[стр. ${i}]\n`+tc.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(' ');
+    }
+    if(t.replace(/\[стр\. \d+\]|\s/g,'').length<20)throw new Error('В PDF нет текстового слоя (похоже на скан)');
+  }else if(ext==='docx'){
+    if(!window.mammoth)throw new Error('mammoth.js не загрузился — проверьте интернет');
+    t=(await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value;
+  }else t=await file.text();
+  t=t.trim();
+  if(t.length>MAXF)t=t.slice(0,MAXF)+'\n[…текст обрезан по лимиту]';
+  return{n:file.name,t};
+}
+$('#clip').onclick=()=>$('#fi').click();
+$('#fi').onchange=async e=>{
+  for(const f of e.target.files){
+    try{pend.push(await readFile(f))}catch(err){alert(f.name+': '+err.message)}
+  }
+  e.target.value='';renderFiles();
+};
+$('#files').onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){pend.splice(+i,1);renderFiles()}};
+
+/* запрос к модели */
+function apiMsgs(m){
+  return m.map(x=>{
+    let c=x.c;
+    if(x.f&&x.f.length)c=x.f.map(f=>`=== Файл: ${f.n} ===\n${f.t}\n=== конец файла ===`).join('\n\n')+'\n\n'+c;
+    return{r:x.r,c};
+  });
+}
+async function ask(hist,onTok,signal){
+  const S=D.s,m=curModel(),sys=S.sys+(S.think?THINK:'');
+  if(!m.id)throw new Error('Укажите ID модели в настройках');
+  let res;
+  if(m.p==='g'){
+    if(!S.gk)throw new Error('Добавьте ключ Google AI Studio в настройках (⚙)');
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:streamGenerateContent?alt=sse`,{
+      method:'POST',signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:[{text:x.c}]})),generationConfig:{temperature:+S.temp}})
+    });
+  }else{
+    if(!S.ok)throw new Error('Добавьте ключ OpenRouter в настройках (⚙)');
+    res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.ok,'HTTP-Referer':location.origin||'https://localhost','X-Title':'AI Chat'},
+      body:JSON.stringify({model:m.id,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]})
+    });
+  }
+  if(!res.ok){
+    let t=await res.text();
+    try{const j=JSON.parse(t);t=j.error?.message||t}catch{}
+    throw new Error(`Ошибка ${res.status}: ${t.slice(0,400)}`);
+  }
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){
+    const{done,value}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    let i;
+    while((i=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;
+      const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;
+      try{
+        const j=JSON.parse(d);
+        if(j.error)throw new Error(j.error.message||'Ошибка модели');
+        const t=m.p==='g'?(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''):(j.choices?.[0]?.delta?.content||'');
+        if(t)onTok(t);
+      }catch(e){if(e instanceof SyntaxError)continue;throw e}
+    }
+  }
+}
+async function send(){
+  if(busy){busy.abort();return}
+  const inp=$('#inp'),text=inp.value.trim();
+  if(!text&&!pend.length)return;
+  const c=chat()||newChat();
+  const u={r:'u',c:text||'Проанализируй файл.',f:pend.slice()};
+  c.m.push(u);
+  if(c.m.length===1)c.t=(text||pend[0].n).slice(0,40);
+  pend=[];renderFiles();inp.value='';inp.style.height='auto';
+  const a={r:'a',c:''};
+  const hist=apiMsgs(c.m.slice());
+  c.m.push(a);save();render();renderList();
+  const box=$('#msgs'),el=box.lastChild;
+  el.innerHTML='<span class="dots"></span>';
+  busy=new AbortController();$('#send').textContent='■';
+  let last=0;
+  try{
+    await ask(hist,t=>{
+      a.c+=t;
+      const n=Date.now();
+      if(n-last>80){last=n;fill(el,a.c);box.scrollTop=box.scrollHeight}
+    },busy.signal);
+    if(!a.c)throw new Error('Модель вернула пустой ответ. Попробуйте ещё раз или смените модель.');
+  }catch(e){
+    if(e.name==='AbortError'){if(!a.c)c.m.pop()}
+    else{a.e=1;a.c=(a.c?a.c+'\n\n':'')+e.message}
+  }
+  busy=null;save();render();renderList();
+}
+
+/* события */
+$('#send').onclick=send;
+$('#inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'};
+$('#model').onchange=e=>{D.s.model=e.target.value;save();if(e.target.value==='custom'&&!D.s.custom)openCfg()};
+const drawer=$('#drawer');
+$('#menu').onclick=()=>{renderList();drawer.classList.add('on')};
+$('#bk').onclick=()=>drawer.classList.remove('on');
+$('#new').onclick=()=>{newChat();drawer.classList.remove('on');render()};
+$('#list').onclick=e=>{
+  const del=e.target.dataset.del;
+  if(del){
+    if(!confirm('Удалить этот чат?'))return;
+    D.chats=D.chats.filter(c=>c.id!==del);
+    if(D.cur===del)D.cur=D.chats[0]?.id||null;
+    save();renderList();render();return;
+  }
+  const it=e.target.closest('.ci');
+  if(it){D.cur=it.dataset.id;save();drawer.classList.remove('on');render()}
+};
+const dlg=$('#dlg');
+function openCfg(){
+  const S=D.s;
+  $('#gk').value=S.gk;$('#ok').value=S.ok;$('#cm').value=S.custom;$('#th').checked=S.think;
+  $('#tp').value=S.temp;$('#tv').textContent=S.temp;$('#sp').value=S.sys;
+  dlg.showModal();
+}
+$('#cfg').onclick=openCfg;
+$('#tp').oninput=e=>$('#tv').textContent=e.target.value;
+$('#rs').onclick=()=>$('#sp').value=DEF_SYS;
+$('#ok2').onclick=()=>{
+  const S=D.s;
+  S.gk=$('#gk').value.trim();S.ok=$('#ok').value.trim();S.custom=$('#cm').value.trim();
+  S.think=$('#th').checked;S.temp=+$('#tp').value;S.sys=$('#sp').value.trim()||DEF_SYS;
+  save();dlg.close();
+};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+renderModels();render();renderList();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
