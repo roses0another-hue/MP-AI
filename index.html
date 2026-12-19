@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e6b70">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>AI Чат</title>
+<title>MP AI</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <style>
@@ -95,10 +95,10 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
   <h3>Настройки</h3>
   <label>Ключ Google AI Studio <small>для моделей Gemini</small></label>
   <input type="password" id="gk" autocomplete="off" placeholder="AIza…">
-  <label>Ключ OpenRouter <small>для Nemotron, GLM и других</small></label>
-  <input type="password" id="ok" autocomplete="off" placeholder="sk-or-…">
-  <label>Свой ID модели <small>выберите в списке «Свой ID»; для Gemini — gemini-…, для остальных — ID с OpenRouter</small></label>
-  <input type="text" id="cm" autocomplete="off" autocapitalize="off" placeholder="например, deepseek/deepseek-r1:free">
+  <label>Ключ Z.ai (без VPN)</label>
+  <input type="password" id="zk" autocomplete="off" placeholder="Ключ Z.ai">
+  <label>Свой ID модели <small>выберите «Свой ID…» в списке; ID на gemini- использует ключ Google, остальные — ключ Z.ai</small></label>
+  <input type="text" id="cm" autocomplete="off" autocapitalize="off" placeholder="например, glm-4.5-air">
   <div class="sw"><span>Режим глубокого анализа (Thinking)</span><input type="checkbox" id="th"></div>
   <label>Температура: <span id="tv"></span> <small>ниже — точнее, выше — креативнее</small></label>
   <input type="range" id="tp" min="0" max="1.5" step="0.1">
@@ -123,17 +123,20 @@ const DEF_SYS=`Ты — точный и дотошный ассистент. П�
 6. Если приложен файл — отвечай строго по нему и указывай, где в тексте это нашёл. Если ответа в файле нет — так и скажи.
 7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
+const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
 const MODELS=[
- {id:'gemini-2.5-pro',n:'Gemini 2.5 Pro',p:'g'},
- {id:'gemini-2.5-flash',n:'Gemini 2.5 Flash',p:'g'},
- {id:'nvidia/nemotron-3-ultra-550b-a55b:free',n:'NVIDIA Nemotron 550B',p:'o'},
- {id:'z-ai/glm-5.3:free',n:'Z.ai GLM 5.3',p:'o'}
+ {id:'glm-4.5-flash',n:'Z.ai GLM-4.5-Flash (Без VPN)',p:'z'},
+ {id:'glm-4-flash',n:'Z.ai GLM-4-Flash (Без VPN)',p:'z'},
+ {id:'gemini-3.8-flash',n:'Gemini 3.8 Flash (С VPN)',p:'g'},
+ {id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash Lite (С VPN)',p:'g'}
 ];
 const MAXF=300000;
 let D;
 try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
 D=D||{chats:[],cur:null,s:{}};
-D.s=Object.assign({gk:'',ok:'',model:'gemini-2.5-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
+D.s=Object.assign({gk:'',zk:'',model:'glm-4.5-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
+delete D.s.ok;
+if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
 const save=()=>{try{localStorage.setItem('aichat',JSON.stringify(D))}catch(e){alert('Не удалось сохранить: память браузера заполнена. Удалите старые чаты.')}};
 let pend=[],busy=null;
 
@@ -142,8 +145,8 @@ const chat=()=>D.chats.find(c=>c.id===D.cur);
 function newChat(){const c={id:Date.now().toString(36),t:'Новый чат',m:[]};D.chats.unshift(c);D.cur=c.id;save();return c}
 function curModel(){
   const id=D.s.model;
-  if(id==='custom'){const c=D.s.custom.trim();return{id:c,n:c||'Свой ID',p:/^gemini/i.test(c)&&!c.includes('/')?'g':'o'}}
-  return MODELS.find(m=>m.id===id)||MODELS[1];
+  if(id==='custom'){const c=D.s.custom.trim();return{id:c,n:c||'Свой ID',p:/^gemini-/i.test(c)?'g':'z'}}
+  return MODELS.find(m=>m.id===id)||MODELS[0];
 }
 function md(t){
   if(!window.marked)return esc(t).replace(/\n/g,'<br>');
@@ -236,14 +239,14 @@ async function ask(hist,onTok,signal){
     res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:streamGenerateContent?alt=sse`,{
       method:'POST',signal,
       headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},
-      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:[{text:x.c}]})),generationConfig:{temperature:+S.temp}})
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:[{text:x.c}]})),generationConfig:Object.assign({temperature:+S.temp},S.think?{}:{thinkingConfig:{thinkingBudget:0}})})
     });
   }else{
-    if(!S.ok)throw new Error('Добавьте ключ OpenRouter в настройках (⚙)');
-    res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+    if(!S.zk)throw new Error('Добавьте ключ Z.ai в настройках (⚙)');
+    res=await fetch(ZAI_URL,{
       method:'POST',signal,
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.ok,'HTTP-Referer':location.origin||'https://localhost','X-Title':'AI Chat'},
-      body:JSON.stringify({model:m.id,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]})
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.zk},
+      body:JSON.stringify(Object.assign({model:m.id,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]},S.think?{}:{thinking:{type:'disabled'}}))
     });
   }
   if(!res.ok){
@@ -321,7 +324,7 @@ $('#list').onclick=e=>{
 const dlg=$('#dlg');
 function openCfg(){
   const S=D.s;
-  $('#gk').value=S.gk;$('#ok').value=S.ok;$('#cm').value=S.custom;$('#th').checked=S.think;
+  $('#gk').value=S.gk;$('#zk').value=S.zk;$('#cm').value=S.custom;$('#th').checked=S.think;
   $('#tp').value=S.temp;$('#tv').textContent=S.temp;$('#sp').value=S.sys;
   dlg.showModal();
 }
@@ -330,7 +333,7 @@ $('#tp').oninput=e=>$('#tv').textContent=e.target.value;
 $('#rs').onclick=()=>$('#sp').value=DEF_SYS;
 $('#ok2').onclick=()=>{
   const S=D.s;
-  S.gk=$('#gk').value.trim();S.ok=$('#ok').value.trim();S.custom=$('#cm').value.trim();
+  S.gk=$('#gk').value.trim();S.zk=$('#zk').value.trim();S.custom=$('#cm').value.trim();
   S.think=$('#th').checked;S.temp=+$('#tp').value;S.sys=$('#sp').value.trim()||DEF_SYS;
   save();dlg.close();
 };
