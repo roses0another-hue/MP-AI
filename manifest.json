@@ -5,8 +5,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#e9eef1",
-  "theme_color": "#0e6b70",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230e6b70'/%3E%3Cpath d='M136 176h240a24 24 0 0 1 24 24v120a24 24 0 0 1-24 24H264l-64 56v-56h-64a24 24 0 0 1-24-24V200a24 24 0 0 1 24-24z' fill='%23fff'/%3E%3C/svg%3E",

@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e6b70">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>MP AI</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <style>
-:root{--bg:#e9eef1;--panel:#f8fafb;--ink:#17232b;--mute:#5d6e78;--line:#cfd9de;--acc:#0e6b70;--acc-ink:#fff;--me:#d3e6e7;--code:#0f1d24;--err:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#152027;--panel:#1c2a32;--ink:#e3ecef;--mute:#8ea1aa;--line:#2f414b;--acc:#4fb3b8;--acc-ink:#07242a;--me:#23424a;--code:#0c161b;--err:#f2b8b5}}
+:root{color-scheme:dark;--bg:#000;--panel:#000;--card:#141414;--ink:#fff;--mute:#8E8E93;--line:#2A2A2A;--acc:#4fb3b8;--acc-ink:#000;--me:#141414;--code:#141414;--err:#ff8a80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -20,14 +19,14 @@ button{background:none;border:0;cursor:pointer}
 header{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
 .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
 .ib:active{background:var(--line)}
-#model{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;font-weight:600}
+#model{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-weight:600}
 #msgs{flex:1;overflow-y:auto;padding:14px 12px;scroll-behavior:smooth}
 .m{max-width:100%;margin:0 0 14px}
-.m.u{background:var(--me);border-radius:16px 16px 4px 16px;padding:9px 13px;margin-left:12%;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{background:var(--me);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:9px 13px;margin-left:12%;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.a{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
 .m.a.err{color:var(--err);font-family:inherit;font-size:15px}
 .m.a>*:first-child{margin-top:0}.m.a p{margin:.6em 0}
-.m.a pre{background:var(--code);border-radius:12px;overflow-x:auto;margin:.7em 0;position:relative}
+.m.a pre{background:var(--code);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin:.7em 0;position:relative}
 .m.a pre code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;display:block;background:none}
 .m.a :not(pre)>code{font:.85em ui-monospace,Menlo,Consolas,monospace;background:var(--line);padding:1px 5px;border-radius:5px}
 .cp{position:absolute;top:6px;right:6px;font:12px system-ui;color:#c5d3d9;background:#ffffff1f;border-radius:8px;padding:3px 9px}
@@ -35,32 +34,32 @@ header{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-
 table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;min-width:100%}
 th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 th{background:var(--line)}
-.fc{display:inline-block;font:13px system-ui;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
+.fc{display:inline-block;font:13px system-ui;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
 .empty{margin:18vh 10px 0;color:var(--mute);text-align:center}
 .empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
 #files{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
 #files .fc{margin:6px 0 0}#files .fc button{margin-left:6px;color:var(--mute)}
 footer{padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--panel);border-top:1px solid var(--line)}
 .row{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
-#inp{flex:1;min-height:42px;max-height:160px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;outline:none}
+#inp{flex:1;min-height:42px;max-height:160px;resize:none;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:9px 12px;outline:none}
 #inp:focus{border-color:var(--acc)}
 #send{width:42px;height:42px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-size:20px;flex:none}
 #drawer{position:fixed;inset:0;z-index:5;display:none}
 #drawer.on{display:flex}
 #drawer .bk{flex:1;background:#0008}
-#drawer .pn{order:-1;width:min(82vw,320px);background:var(--panel);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px}
+#drawer .pn{order:-1;border-right:1px solid var(--line);width:min(82vw,320px);background:var(--panel);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px}
 #new{background:var(--acc);color:var(--acc-ink);border-radius:12px;padding:11px;font-weight:600;margin-bottom:8px}
 #list{flex:1;overflow-y:auto}
 .ci{display:flex;align-items:center;border-radius:10px}
 .ci.on{background:var(--me)}
 .ci span{flex:1;padding:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ci button{padding:10px 12px;color:var(--mute)}
-dialog{width:min(94vw,520px);max-height:90vh;border:0;border-radius:18px;background:var(--panel);color:var(--ink);padding:16px;overflow-y:auto}
+dialog{width:min(94vw,520px);max-height:90vh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:16px;overflow-y:auto}
 dialog::backdrop{background:#0008}
 dialog h3{margin:0 0 10px}
 label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
 label small{font-weight:400;color:var(--mute)}
-dialog input[type=password],dialog input[type=text],dialog textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px}
+dialog input[type=password],dialog input[type=text],dialog textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 11px}
 dialog textarea{min-height:170px;font-size:14px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .sw input{width:22px;height:22px;accent-color:var(--acc)}
@@ -71,6 +70,18 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 .dots::after{content:"…";animation:b 1s steps(3) infinite}
 @keyframes b{50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){#msgs{scroll-behavior:auto}.dots::after{animation:none}}
+.tm{display:block;text-align:right;font:11px/1 system-ui,sans-serif;color:var(--mute);margin-top:6px}
+.ths{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.th{display:block;max-width:100%;max-height:220px;border-radius:10px}
+.pt{width:26px;height:26px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:4px}
+.fcard{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:.8em 0;font:15px/1.4 system-ui,sans-serif}
+.fcard .hd{display:flex;align-items:center;gap:10px}
+.fcard .ic{font-size:28px}
+.fcard .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.fcard .sz{font-weight:400;font-size:12px;color:var(--mute)}
+.fcard .pv{max-height:112px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.fcard button{background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:10px;font-weight:600}
+.fcard button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -87,7 +98,7 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
     <textarea id="inp" rows="1" placeholder="Сообщение"></textarea>
     <button id="send" aria-label="Отправить">➤</button>
   </div>
-  <input type="file" id="fi" multiple hidden accept=".pdf,.txt,.csv,.docx,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
+  <input type="file" id="fi" multiple hidden accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,.pdf,.txt,.csv,.docx,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
 </footer>
 <div id="drawer"><div class="pn"><button id="new">Новый чат</button><div id="list"></div></div><div class="bk" id="bk"></div></div>
 
@@ -114,6 +125,7 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
+const FILE_RULE=`8. Создание и правка файлов: когда пользователь просит создать, сгенерировать или отредактировать файл (.txt, .md, .csv, .html, .js, .py, .json, .doc и т.п.), никогда не пиши, что не умеешь создавать файлы. Выведи содержимое файла целиком и строго внутри тега <mp-file name="имя_файла.расширение">содержимое файла</mp-file> (без markdown-ограды вокруг тега). Приложение превратит тег в кнопку «Скачать файл». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем файла. Вне тега коротко поясни, что сделано.`;
 const DEF_SYS=`Ты — точный и дотошный ассистент. Правила:
 1. Начинай сразу с сути. Никаких вступлений вроде «Отличный вопрос», пересказа вопроса и итоговой воды в конце.
 2. Будь конкретным: цифры, названия, примеры, шаги, готовый код. Никаких общих фраз и банальных советов.
@@ -121,12 +133,14 @@ const DEF_SYS=`Ты — точный и дотошный ассистент. П�
 4. Не выдумывай факты, источники, ссылки, цитаты и API. Если не уверен — напиши «не уверен» и объясни, в чём сомнение.
 5. Перед выводом сверь числа, даты, формулы и код; найденные ошибки исправь молча.
 6. Если приложен файл — отвечай строго по нему и указывай, где в тексте это нашёл. Если ответа в файле нет — так и скажи.
-7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.`;
+7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.
+${FILE_RULE}`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
 const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
 const CORS_PROXY='https://corsproxy.io/?';
 const USE_PROXY_FALLBACK=true;
 const MAX_RETRY=3,RETRY_MS=1500;
+const VIS='glm-4.6v-flash';
 const ALT={'glm-4.7-flash':'glm-4.5-flash','glm-4.5-flash':'glm-4.7-flash'};
 const sleep=(ms,sig)=>new Promise((res,rej)=>{
   if(sig.aborted)return rej(new DOMException('Aborted','AbortError'));
@@ -147,7 +161,8 @@ D=D||{chats:[],cur:null,s:{}};
 D.s=Object.assign({gk:'',zk:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
 delete D.s.ok;
 if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
-const save=()=>{try{localStorage.setItem('aichat',JSON.stringify(D))}catch(e){alert('Не удалось сохранить: память браузера заполнена. Удалите старые чаты.')}};
+function dropOldImg(){for(const c of [...D.chats].reverse())for(const m of c.m)for(const f of m.f||[])if(f.img){f.img=null;f.gone=1;return true}return false}
+const save=()=>{for(;;){try{localStorage.setItem('aichat',JSON.stringify(D));return}catch(e){if(!dropOldImg()){alert('Не удалось сохранить: память браузера заполнена. Удалите старые чаты.');return}}}};
 let pend=[],busy=null,t0=0;
 
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -164,7 +179,31 @@ function md(t){
   if(window.DOMPurify)h=DOMPurify.sanitize(h);
   return h;
 }
+function fileCard(f){
+  const d=document.createElement('div');d.className='fcard';
+  const ext=(f.n.split('.').pop()||'').toLowerCase();
+  const ic={csv:'📊',html:'🌐',js:'🟨',py:'🐍',json:'🧾',md:'📝',doc:'📘',docx:'📘'}[ext]||'📄';
+  const kb=new Blob([f.c]).size/1024;
+  d.innerHTML=`<div class="hd"><span class="ic">${ic}</span><div class="nm">${esc(f.n)}<div class="sz">${kb<1?'< 1':kb.toFixed(1)} КБ</div></div></div><div class="pv"></div>`;
+  d.querySelector('.pv').textContent=f.c.slice(0,400)+(f.c.length>400?'…':'');
+  const b=document.createElement('button');
+  if(f.ok){b.textContent='Скачать файл';b.onclick=()=>dl(f)}else{b.textContent='Создаётся…';b.disabled=true}
+  d.appendChild(b);return d;
+}
+function dl(f){
+  const name=f.n.replace(/[\\/:*?"<>|]+/g,'_')||'file.txt';
+  const ext=name.split('.').pop().toLowerCase();
+  const mt={txt:'text/plain',md:'text/markdown',csv:'text/csv',html:'text/html',js:'text/javascript',py:'text/x-python',json:'application/json',doc:'application/msword',xml:'text/xml'}[ext]||'text/plain';
+  const u=URL.createObjectURL(new Blob(['\uFEFF',f.c],{type:mt+';charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
 function fill(el,t){
+  const fl=[];
+  t=t.replace(/```[a-z]*\s*(<mp-file[\s\S]*?<\/mp-file>)\s*```/gi,'$1');
+  t=t.replace(/<mp-file\s+name=["']([^"']*)["']\s*>([\s\S]*?)<\/mp-file>/gi,(_,n,c)=>{fl.push({n:n.trim()||'file.txt',c:c.replace(/^\r?\n/,'').replace(/\r?\n$/,''),ok:1});return `\n\n<span data-mpf="${fl.length-1}"></span>\n\n`});
+  t=t.replace(/<mp-file\s+name=["']([^"']*)["']\s*>([\s\S]*)$/i,(_,n,c)=>{fl.push({n:n.trim()||'file.txt',c:c.replace(/^\r?\n/,''),ok:0});return `\n\n<span data-mpf="${fl.length-1}"></span>`});
+  t=t.replace(/<mp-[^>]*$/i,'');
   el.innerHTML=md(t);
   el.querySelectorAll('table').forEach(tb=>{const w=document.createElement('div');w.className='tw';tb.replaceWith(w);w.appendChild(tb)});
   el.querySelectorAll('pre').forEach(p=>{
@@ -174,18 +213,30 @@ function fill(el,t){
     b.onclick=()=>{navigator.clipboard.writeText(c?c.innerText:p.innerText).then(()=>{b.textContent='Готово';setTimeout(()=>b.textContent='Копировать',1200)})};
     p.appendChild(b);
   });
+  fl.forEach((f,i)=>{
+    const sp=el.querySelector(`[data-mpf="${i}"]`);if(!sp)return;
+    const p=sp.parentElement;
+    (p&&p!==el&&p.tagName==='P'&&p.childNodes.length===1?p:sp).replaceWith(fileCard(f));
+  });
 }
+const tm=m=>m.ts?`<span class="tm">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>`:'';
 function bubble(m){
   const d=document.createElement('div');
   if(m.r==='u'){
     d.className='m u';
-    d.innerHTML=(m.f||[]).map(f=>`<span class="fc">📄 ${esc(f.n)}</span>`).join('')+(m.f&&m.f.length?'<br>':'')+esc(m.c);
-  }else{d.className='m a'+(m.e?' err':'');m.e?d.textContent=m.c:fill(d,m.c)}
+    const fs=m.f||[],im=fs.filter(f=>f.img),ot=fs.filter(f=>!f.img);
+    d.innerHTML=(im.length?'<div class="ths">'+im.map(f=>`<img class="th" src="${f.img}" alt="${esc(f.n)}">`).join('')+'</div>':'')
+      +ot.map(f=>`<span class="fc">${f.gone?'🖼':'📄'} ${esc(f.n)}${f.gone?' (удалено)':''}</span>`).join('')+(ot.length?'<br>':'')+esc(m.c)+tm(m);
+  }else{
+    d.className='m a'+(m.e?' err':'');
+    m.e?d.textContent=m.c:fill(d,m.c);
+    d.insertAdjacentHTML('beforeend',tm(m));
+  }
   return d;
 }
 function render(){
   const box=$('#msgs'),c=chat();box.innerHTML='';
-  if(!c||!c.m.length){box.innerHTML='<div class="empty"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы — через скрепку.</div>'}
+  if(!c||!c.m.length){box.innerHTML='<div class="empty"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы и фото — через скрепку.</div>'}
   else c.m.forEach(m=>box.appendChild(bubble(m)));
   box.scrollTop=box.scrollHeight;
   $('#send').textContent=busy?'■':'➤';
@@ -199,12 +250,24 @@ function renderList(){
   $('#list').innerHTML=D.chats.map(c=>`<div class="ci${c.id===D.cur?' on':''}" data-id="${c.id}"><span>${esc(c.t)}</span><button data-del="${c.id}" aria-label="Удалить">✕</button></div>`).join('')||'<p style="color:var(--mute);padding:8px">Пока пусто</p>';
 }
 function renderFiles(){
-  $('#files').innerHTML=pend.map((f,i)=>`<span class="fc">📄 ${esc(f.n)}<button data-rm="${i}" aria-label="Убрать">✕</button></span>`).join('');
+  $('#files').innerHTML=pend.map((f,i)=>`<span class="fc">${f.img?`<img class="pt" src="${f.img}" alt="">`:'📄'} ${esc(f.n)}<button data-rm="${i}" aria-label="Убрать">✕</button></span>`).join('');
 }
 
 /* файлы */
+function loadImg(file){return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.82));
+  };
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Не удалось прочитать изображение'))};
+  im.src=u;
+})}
 async function readFile(file){
   const ext=file.name.split('.').pop().toLowerCase();
+  if(['png','jpg','jpeg','webp'].includes(ext)||file.type.startsWith('image/'))return{n:file.name,img:await loadImg(file)};
   let t='';
   if(ext==='pdf'){
     if(!window.pdfjsLib)throw new Error('pdf.js не загрузился — проверьте интернет');
@@ -234,14 +297,15 @@ $('#files').onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){pend.splic
 
 /* запрос к модели */
 function apiMsgs(m){
-  return m.map(x=>{
-    let c=x.c;
-    if(x.f&&x.f.length)c=x.f.map(f=>`=== Файл: ${f.n} ===\n${f.t}\n=== конец файла ===`).join('\n\n')+'\n\n'+c;
-    return{r:x.r,c};
+  return m.filter(x=>!x.e).map(x=>{
+    let c=x.c;const fs=x.f||[],tx=fs.filter(f=>f.t);
+    if(tx.length)c=tx.map(f=>`=== Файл: ${f.n} ===\n${f.t}\n=== конец файла ===`).join('\n\n')+'\n\n'+c;
+    return{r:x.r,c,imgs:fs.filter(f=>f.img).map(f=>f.img)};
   });
 }
+const gi=d=>({inlineData:{mimeType:d.slice(5,d.indexOf(';')),data:d.slice(d.indexOf(',')+1)}});
 async function ask(hist,onTok,signal){
-  const S=D.s,m=curModel(),sys=S.sys+(S.think?THINK:'');
+  const S=D.s,m=curModel(),sys=S.sys+(S.sys.includes('<mp-file')?'':'\n'+FILE_RULE)+(S.think?THINK:'');
   if(!m.id)throw new Error('Укажите ID модели в настройках');
   let res;
   if(m.p==='g'){
@@ -249,12 +313,13 @@ async function ask(hist,onTok,signal){
     res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:streamGenerateContent?alt=sse`,{
       method:'POST',signal,
       headers:{'Content-Type':'application/json','x-goog-api-key':S.gk},
-      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:[{text:x.c}]})),generationConfig:Object.assign({temperature:+S.temp},S.think?{}:{thinkingConfig:{thinkingBudget:0}})})
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(x=>({role:x.r==='u'?'user':'model',parts:[...x.imgs.map(gi),{text:x.c}]})),generationConfig:Object.assign({temperature:+S.temp},S.think?{}:{thinkingConfig:{thinkingBudget:0}})})
     });
   }else{
     if(!S.zk)throw new Error('Добавьте ключ Z.ai в настройках (⚙)');
     const zh={'Content-Type':'application/json','Authorization':'Bearer '+S.zk};
-    const zbody=mid=>JSON.stringify(Object.assign({model:mid,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(x=>({role:x.r==='u'?'user':'assistant',content:x.c}))]},S.think?{}:{thinking:{type:'disabled'}}));
+    const zmsg=x=>({role:x.r==='u'?'user':'assistant',content:x.imgs.length?[{type:'text',text:x.c},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.c});
+    const zbody=mid=>JSON.stringify(Object.assign({model:mid,stream:true,temperature:+S.temp,messages:[{role:'system',content:sys},...hist.map(zmsg)]},S.think?{}:{thinking:{type:'disabled'}}));
     const zpost=async mid=>{
       const body=zbody(mid);
       const go=u=>fetch(u,{method:'POST',signal,headers:zh,body});
@@ -270,6 +335,7 @@ async function ask(hist,onTok,signal){
       }
     };
     let mid=m.id;
+    if(hist.some(x=>x.imgs.length)&&ALT[mid])mid=VIS;
     for(let i=0;;i++){
       res=await zpost(mid);
       if(res.status!==429||i>=MAX_RETRY)break;
@@ -308,11 +374,11 @@ async function send(){
   if(!text&&!pend.length)return;
   busy=new AbortController();t0=Date.now();
   const c=chat()||newChat();
-  const u={r:'u',c:text||'Проанализируй файл.',f:pend.slice()};
+  const u={r:'u',c:text||(pend.every(f=>f.img)?'Опиши изображение и выдели главное.':'Проанализируй файл.'),f:pend.slice(),ts:Date.now()};
   c.m.push(u);
   if(c.m.length===1)c.t=(text||pend[0].n).slice(0,40);
   pend=[];renderFiles();inp.value='';inp.style.height='auto';
-  const a={r:'a',c:''};
+  const a={r:'a',c:'',ts:Date.now()};
   const hist=apiMsgs(c.m.slice());
   c.m.push(a);save();render();renderList();
   const box=$('#msgs'),el=box.lastChild;
@@ -330,7 +396,7 @@ async function send(){
     if(e.name==='AbortError'){if(!a.c)c.m.pop()}
     else{a.e=1;a.c=(a.c?a.c+'\n\n':'')+e.message}
   }
-  busy=null;save();render();renderList();
+  a.ts=Date.now();busy=null;save();render();renderList();
 }
 
 /* события */
