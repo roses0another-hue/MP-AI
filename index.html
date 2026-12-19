@@ -8,12 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>MP AI</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <style>
 :root{color-scheme:dark;--bg:#000;--panel:#000;--card:#141414;--ink:#fff;--mute:#8E8E93;--line:#2A2A2A;--acc:#4fb3b8;--acc-ink:#000;--me:#141414;--code:#141414;--err:#ff8a80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;overflow:hidden}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 header{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -52,7 +54,10 @@ footer{padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:va
 #list{flex:1;overflow-y:auto}
 .ci{display:flex;align-items:center;border-radius:10px}
 .ci.on{background:var(--me)}
-.ci span{flex:1;padding:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .ct{flex:1;min-width:0;padding:10px}
+.ci .tt,.ci .sn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .sn{font-size:12px;color:var(--mute);margin-top:2px}
+.ci mark{background:none;color:var(--acc);font-weight:600}
 .ci button{padding:10px 12px;color:var(--mute)}
 dialog{width:min(94vw,520px);max-height:90vh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:16px;overflow-y:auto}
 dialog::backdrop{background:#0008}
@@ -82,9 +87,31 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 .fcard .pv{max-height:112px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
 .fcard button{background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:10px;font-weight:600}
 .fcard button:disabled{opacity:.5}
+#main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 4px 12px;font-weight:700;font-size:17px}
+.brand img{width:28px;height:28px;border-radius:7px}
+#q{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;outline:none;-webkit-appearance:none;appearance:none}
+#q:focus{border-color:var(--acc)}
+.logo{display:block;margin:0 auto 14px;width:72px;height:72px;border-radius:18px}
+.hint{font-size:12px;color:var(--mute);margin:8px 0 0}
+.acts.l{justify-content:flex-start;flex-wrap:wrap;margin-top:14px}
+.acts.l .bt{padding:8px 12px;font-size:14px}
+.iw{min-height:220px;display:grid;place-items:center;background:var(--bg);border-radius:10px;overflow:hidden;color:var(--mute)}
+.iw img{display:block;width:100%;height:auto}
+.iw button{margin:20px}
+@media(min-width:769px){
+  #menu{display:none}
+  #drawer{position:static;display:flex;flex:none;width:280px}
+  #drawer .bk{display:none}
+  #drawer .pn{width:100%}
+  #msgs{padding:20px max(12px,calc((100% - 820px)/2))}
+  footer{padding-left:max(8px,calc((100% - 820px)/2));padding-right:max(8px,calc((100% - 820px)/2))}
+}
 </style>
 </head>
 <body>
+<div id="drawer"><div class="pn"><div class="brand"><img src="logo.png" alt=""><span>MP AI</span></div><button id="new">Новый чат</button><input id="q" type="search" placeholder="Поиск по чатам и сообщениям..." autocomplete="off" enterkeyhint="search"><div id="list"></div></div><div class="bk" id="bk"></div></div>
+<div id="main">
 <header>
   <button class="ib" id="menu" aria-label="Чаты">☰</button>
   <select id="model" aria-label="Модель"></select>
@@ -100,7 +127,7 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
   </div>
   <input type="file" id="fi" multiple hidden accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,.pdf,.txt,.csv,.docx,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
 </footer>
-<div id="drawer"><div class="pn"><button id="new">Новый чат</button><div id="list"></div></div><div class="bk" id="bk"></div></div>
+</div>
 
 <dialog id="dlg">
   <h3>Настройки</h3>
@@ -115,6 +142,9 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
   <input type="range" id="tp" min="0" max="1.5" step="0.1">
   <label>Системный промпт</label>
   <textarea id="sp"></textarea>
+  <div class="acts l"><button class="bt" id="ex">Экспорт данных (JSON)</button><button class="bt" id="im">Импорт данных</button></div>
+  <p class="hint">В файл попадают чаты, настройки и ключи API. Не передавайте его другим людям.</p>
+  <input type="file" id="imf" accept=".json,application/json" hidden>
   <div class="acts"><button class="bt" id="rs">Сбросить промпт</button><button class="bt p" id="ok2">Сохранить</button></div>
 </dialog>
 
@@ -126,6 +156,7 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 <script>
 const $=s=>document.querySelector(s);
 const FILE_RULE=`8. Создание и правка файлов: когда пользователь просит создать, сгенерировать или отредактировать файл (.txt, .md, .csv, .html, .js, .py, .json, .doc и т.п.), никогда не пиши, что не умеешь создавать файлы. Выведи содержимое файла целиком и строго внутри тега <mp-file name="имя_файла.расширение">содержимое файла</mp-file> (без markdown-ограды вокруг тега). Приложение превратит тег в кнопку «Скачать файл». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем файла. Вне тега коротко поясни, что сделано.`;
+const IMG_RULE=`9. Генерация изображений: когда пользователь просит нарисовать, сгенерировать картинку, арт, иллюстрацию или фото, не отказывай. Составь подробный промпт на английском (сюжет, стиль, композиция, освещение, детали) и выведи строго тег <mp-image prompt="подробный английский промпт"></mp-image>. Не используй двойные кавычки внутри prompt. Вне тега коротко опиши, что нарисовано. Один тег на одну картинку.`;
 const DEF_SYS=`Ты — точный и дотошный ассистент. Правила:
 1. Начинай сразу с сути. Никаких вступлений вроде «Отличный вопрос», пересказа вопроса и итоговой воды в конце.
 2. Будь конкретным: цифры, названия, примеры, шаги, готовый код. Никаких общих фраз и банальных советов.
@@ -134,7 +165,8 @@ const DEF_SYS=`Ты — точный и дотошный ассистент. П�
 5. Перед выводом сверь числа, даты, формулы и код; найденные ошибки исправь молча.
 6. Если приложен файл — отвечай строго по нему и указывай, где в тексте это нашёл. Если ответа в файле нет — так и скажи.
 7. Отвечай на языке пользователя. Оформляй в markdown: код — в блоках с указанием языка, сравнения — в таблицах.
-${FILE_RULE}`;
+${FILE_RULE}
+${IMG_RULE}`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
 const ZAI_URL='https://api.z.ai/api/paas/v4/chat/completions';
 const CORS_PROXY='https://corsproxy.io/?';
@@ -166,18 +198,46 @@ const save=()=>{for(;;){try{localStorage.setItem('aichat',JSON.stringify(D));ret
 let pend=[],busy=null,t0=0;
 
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const chat=()=>D.chats.find(c=>c.id===D.cur);
-function newChat(){const c={id:Date.now().toString(36),t:'Новый чат',m:[]};D.chats.unshift(c);D.cur=c.id;save();return c}
+const chat=()=>D.chats.find(c=>c.id===D.cur)||draft;
+let draft=null;
+function newChat(){draft={id:Date.now().toString(36),t:'Новый чат',m:[]};D.cur=draft.id;return draft}
 function curModel(){
   const id=D.s.model;
   if(id==='custom'){const c=D.s.custom.trim();return{id:c,n:c||'Свой ID',p:/^gemini-/i.test(c)?'g':'z'}}
   return MODELS.find(m=>m.id===id)||MODELS[0];
 }
 function md(t){
-  if(!window.marked)return esc(t).replace(/\n/g,'<br>');
+  if(!window.marked)return esc(t).replace(/\n/g,'<br>').replace(/&lt;span data-mp([fi])=&quot;(\d+)&quot;&gt;&lt;\/span&gt;/g,'<span data-mp$1="$2"></span>');
   let h=marked.parse(t,{breaks:true,gfm:true});
   if(window.DOMPurify)h=DOMPurify.sanitize(h);
   return h;
+}
+const icache=new Map();
+const imgUrl=(p,seed)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&nologo=true'+(seed?'&seed='+seed:'');
+function imgCard(p){
+  const d=document.createElement('div');d.className='fcard icard';
+  d.innerHTML='<div class="iw"></div><button disabled>Скачать фото</button>';
+  const iw=d.querySelector('.iw'),btn=d.querySelector('button');
+  let url=imgUrl(p);
+  const load=()=>{
+    iw.style.minHeight='';iw.innerHTML='<div>Рисую<span class="dots"></span></div>';btn.disabled=true;
+    const im=new Image();im.alt=p;
+    im.onload=()=>{iw.innerHTML='';iw.style.minHeight='0';iw.appendChild(im);btn.disabled=false};
+    im.onerror=()=>{iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';iw.firstChild.onclick=()=>{url=imgUrl(p,Math.floor(Math.random()*1e6));load()}};
+    im.src=url;
+  };
+  btn.onclick=async()=>{
+    const t=btn.textContent;btn.disabled=true;btn.textContent='Скачиваю…';
+    try{
+      const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();
+      const ext=b.type.includes('png')?'png':b.type.includes('webp')?'webp':'jpg';
+      const u=URL.createObjectURL(b),a=document.createElement('a');
+      a.href=u;a.download='mp-ai-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),4000);
+    }catch{window.open(url,'_blank')}
+    btn.textContent=t;btn.disabled=false;
+  };
+  load();return d;
 }
 function fileCard(f){
   const d=document.createElement('div');d.className='fcard';
@@ -203,7 +263,10 @@ function fill(el,t){
   t=t.replace(/```[a-z]*\s*(<mp-file[\s\S]*?<\/mp-file>)\s*```/gi,'$1');
   t=t.replace(/<mp-file\s+name=["']([^"']*)["']\s*>([\s\S]*?)<\/mp-file>/gi,(_,n,c)=>{fl.push({n:n.trim()||'file.txt',c:c.replace(/^\r?\n/,'').replace(/\r?\n$/,''),ok:1});return `\n\n<span data-mpf="${fl.length-1}"></span>\n\n`});
   t=t.replace(/<mp-file\s+name=["']([^"']*)["']\s*>([\s\S]*)$/i,(_,n,c)=>{fl.push({n:n.trim()||'file.txt',c:c.replace(/^\r?\n/,''),ok:0});return `\n\n<span data-mpf="${fl.length-1}"></span>`});
-  t=t.replace(/<mp-[^>]*$/i,'');
+  const il=[];
+  t=t.replace(/<mp-image\s+prompt=(?:"([^"]*)"|'([^']*)')\s*\/?>(?:\s*<\/mp-image>)?/gi,(_,a,b)=>{il.push((a??b).trim());return `\n\n<span data-mpi="${il.length-1}"></span>\n\n`});
+  t=t.replace(/<\/mp-(?:image|file)>/gi,'');
+  t=t.replace(/<\/?mp-[^>]*$/i,'');
   el.innerHTML=md(t);
   el.querySelectorAll('table').forEach(tb=>{const w=document.createElement('div');w.className='tw';tb.replaceWith(w);w.appendChild(tb)});
   el.querySelectorAll('pre').forEach(p=>{
@@ -217,6 +280,13 @@ function fill(el,t){
     const sp=el.querySelector(`[data-mpf="${i}"]`);if(!sp)return;
     const p=sp.parentElement;
     (p&&p!==el&&p.tagName==='P'&&p.childNodes.length===1?p:sp).replaceWith(fileCard(f));
+  });
+  il.forEach((pr,i)=>{
+    const sp=el.querySelector(`[data-mpi="${i}"]`);if(!sp)return;
+    let c=icache.get(pr);
+    if(!c||c.isConnected){c=imgCard(pr);if(!icache.has(pr))icache.set(pr,c)}
+    const pp=sp.parentElement;
+    (pp&&pp!==el&&pp.tagName==='P'&&pp.childNodes.length===1?pp:sp).replaceWith(c);
   });
 }
 const tm=m=>m.ts?`<span class="tm">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>`:'';
@@ -236,7 +306,7 @@ function bubble(m){
 }
 function render(){
   const box=$('#msgs'),c=chat();box.innerHTML='';
-  if(!c||!c.m.length){box.innerHTML='<div class="empty"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы и фото — через скрепку.</div>'}
+  if(!c||!c.m.length){box.innerHTML='<div class="empty"><img class="logo" src="logo.png" alt="MP AI" width="72" height="72"><b>Чем помочь?</b>Выберите модель сверху, добавьте ключи в настройках и пишите. Файлы и фото — через скрепку.</div>'}
   else c.m.forEach(m=>box.appendChild(bubble(m)));
   box.scrollTop=box.scrollHeight;
   $('#send').textContent=busy?'■':'➤';
@@ -246,8 +316,25 @@ function renderModels(){
   s.innerHTML=MODELS.map(m=>`<option value="${m.id}">${m.n}</option>`).join('')+'<option value="custom">Свой ID…</option>';
   s.value=D.s.model;
 }
+const hl=(t,q)=>{const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+function snip(t,q){
+  const f=t.replace(/\s+/g,' '),i=f.toLowerCase().indexOf(q);if(i<0)return null;
+  const a=Math.max(0,i-25),e=i+q.length+45;
+  return (a?'…':'')+f.slice(a,e)+(e<f.length?'…':'');
+}
 function renderList(){
-  $('#list').innerHTML=D.chats.map(c=>`<div class="ci${c.id===D.cur?' on':''}" data-id="${c.id}"><span>${esc(c.t)}</span><button data-del="${c.id}" aria-label="Удалить">✕</button></div>`).join('')||'<p style="color:var(--mute);padding:8px">Пока пусто</p>';
+  const q=($('#q').value||'').trim().toLowerCase();let h='';
+  for(const c of D.chats){
+    let sn='';
+    if(q){
+      let hit=null;
+      for(const m of c.m){if(m.e)continue;hit=snip(m.c,q);if(hit)break}
+      if(!c.t.toLowerCase().includes(q)&&!hit)continue;
+      if(hit)sn=`<span class="sn">${hl(hit,q)}</span>`;
+    }
+    h+=`<div class="ci${c.id===D.cur?' on':''}" data-id="${c.id}"><div class="ct"><span class="tt">${q?hl(c.t,q):esc(c.t)}</span>${sn}</div><button data-del="${c.id}" aria-label="Удалить">✕</button></div>`;
+  }
+  $('#list').innerHTML=h||`<p style="color:var(--mute);padding:8px">${q?'Ничего не найдено':'Пока пусто'}</p>`;
 }
 function renderFiles(){
   $('#files').innerHTML=pend.map((f,i)=>`<span class="fc">${f.img?`<img class="pt" src="${f.img}" alt="">`:'📄'} ${esc(f.n)}<button data-rm="${i}" aria-label="Убрать">✕</button></span>`).join('');
@@ -305,7 +392,7 @@ function apiMsgs(m){
 }
 const gi=d=>({inlineData:{mimeType:d.slice(5,d.indexOf(';')),data:d.slice(d.indexOf(',')+1)}});
 async function ask(hist,onTok,signal){
-  const S=D.s,m=curModel(),sys=S.sys+(S.sys.includes('<mp-file')?'':'\n'+FILE_RULE)+(S.think?THINK:'');
+  const S=D.s,m=curModel(),sys=S.sys+(S.sys.includes('<mp-file')?'':'\n'+FILE_RULE)+(S.sys.includes('<mp-image')?'':'\n'+IMG_RULE)+(S.think?THINK:'');
   if(!m.id)throw new Error('Укажите ID модели в настройках');
   let res;
   if(m.p==='g'){
@@ -376,6 +463,7 @@ async function send(){
   const c=chat()||newChat();
   const u={r:'u',c:text||(pend.every(f=>f.img)?'Опиши изображение и выдели главное.':'Проанализируй файл.'),f:pend.slice(),ts:Date.now()};
   c.m.push(u);
+  if(!D.chats.includes(c)){D.chats.unshift(c);draft=null}
   if(c.m.length===1)c.t=(text||pend[0].n).slice(0,40);
   pend=[];renderFiles();inp.value='';inp.style.height='auto';
   const a={r:'a',c:'',ts:Date.now()};
@@ -404,24 +492,25 @@ $('#send').onclick=send;
 $('#inp').onkeydown=e=>{
   if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
   if(busy){e.preventDefault();return}
-  if(!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}
+  if(matchMedia('(min-width:769px)').matches){e.preventDefault();send()}
 };
 $('#inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'};
 $('#model').onchange=e=>{D.s.model=e.target.value;save();if(e.target.value==='custom'&&!D.s.custom)openCfg()};
 const drawer=$('#drawer');
 $('#menu').onclick=()=>{renderList();drawer.classList.add('on')};
 $('#bk').onclick=()=>drawer.classList.remove('on');
-$('#new').onclick=()=>{newChat();drawer.classList.remove('on');render()};
+$('#new').onclick=()=>{newChat();drawer.classList.remove('on');render();renderList()};
+$('#q').oninput=renderList;
 $('#list').onclick=e=>{
   const del=e.target.dataset.del;
   if(del){
     if(!confirm('Удалить этот чат?'))return;
     D.chats=D.chats.filter(c=>c.id!==del);
-    if(D.cur===del)D.cur=D.chats[0]?.id||null;
+    if(D.cur===del)newChat();
     save();renderList();render();return;
   }
   const it=e.target.closest('.ci');
-  if(it){D.cur=it.dataset.id;save();drawer.classList.remove('on');render()}
+  if(it){draft=null;D.cur=it.dataset.id;save();drawer.classList.remove('on');render();renderList()}
 };
 const dlg=$('#dlg');
 function openCfg(){
@@ -439,9 +528,28 @@ $('#ok2').onclick=()=>{
   S.think=$('#th').checked;S.temp=+$('#tp').value;S.sys=$('#sp').value.trim()||DEF_SYS;
   save();dlg.close();
 };
+$('#ex').onclick=()=>{
+  const b=new Blob([JSON.stringify({app:'mp-ai',v:1,data:D})],{type:'application/json'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download='mp-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+};
+$('#im').onclick=()=>$('#imf').click();
+$('#imf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse((await f.text()).replace(/^\uFEFF/,'')),x=j.data||j;
+    if(!x||!Array.isArray(x.chats))throw new Error('в файле нет чатов MP AI');
+    if(!confirm('Заменить все чаты и настройки на этом устройстве данными из файла?'))return;
+    D={chats:x.chats,cur:null,s:Object.assign({},D.s,x.s||{})};
+    delete D.s.ok;
+    if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
+    save();newChat();renderModels();render();renderList();dlg.close();
+  }catch(err){alert('Не удалось импортировать: '+err.message)}
+};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
-renderModels();render();renderList();
+newChat();renderModels();render();renderList();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
