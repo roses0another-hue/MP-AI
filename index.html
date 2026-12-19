@@ -44,6 +44,7 @@ th{background:var(--line)}
 #files{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
 #files .fc{margin:6px 0 0}#files .fc button{margin-left:6px;color:var(--mute)}
 .bn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 4px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:#FFFFFF;font:13px/1.4 system-ui}
+.bn[hidden]{display:none}
 .bn button{color:var(--mute);padding:0 6px}
 footer{padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--panel);border-top:1px solid var(--line)}
 .row{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
@@ -197,7 +198,6 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/mhchem.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -316,38 +316,70 @@ function math(el){
 
 /* ===== картинки ===== */
 const icache=new Map();
-const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%1000000};
-const polUrl=(p,seed)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&model=flux&nologo=true&seed='+seed;
 async function gemImg(p){
   const k=D.s.gk,H={'Content-Type':'application/json','x-goog-api-key':k},B='https://generativelanguage.googleapis.com/v1beta/models/';
+  try{
+    const r=await fetch(B+'imagen-3.0-generate-002:predict',{method:'POST',headers:H,body:JSON.stringify({instances:[{prompt:p}],parameters:{sampleCount:1}})});
+    if(r.ok){const j=await r.json();const x=j.predictions?.[0];if(x?.bytesBase64Encoded)return 'data:'+(x.mimeType||'image/png')+';base64,'+x.bytesBase64Encoded}
+  }catch{}
   try{
     const r=await fetch(B+'gemini-2.5-flash-image:generateContent',{method:'POST',headers:H,body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
     if(r.ok){const j=await r.json();const pt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.inlineData||x.inline_data).find(Boolean);
       if(pt)return 'data:'+(pt.mimeType||pt.mime_type||'image/png')+';base64,'+pt.data}
   }catch{}
-  try{
-    const r=await fetch(B+'imagen-3.0-generate-002:predict',{method:'POST',headers:H,body:JSON.stringify({instances:[{prompt:p}],parameters:{sampleCount:1}})});
-    if(r.ok){const j=await r.json();const x=j.predictions?.[0];if(x?.bytesBase64Encoded)return 'data:'+(x.mimeType||'image/png')+';base64,'+x.bytesBase64Encoded}
-  }catch{}
+  return null;
+}
+const HORDE='https://stablehorde.net/api/v2/';
+const HH={'apikey':'0000000000','Content-Type':'application/json','Client-Agent':'mp-ai:1.0:anonymous'};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function hordeImg(p,setSt){
+  const cfgs=[
+    {models:['Flux.1-Schnell fp8 (Compact)'],params:{sampler_name:'k_euler',cfg_scale:1,steps:4,width:768,height:768,n:1}},
+    {models:['AlbedoBase XL (SDXL)'],params:{sampler_name:'k_euler_a',cfg_scale:6,steps:25,width:768,height:768,n:1}}
+  ];
+  for(const cfg of cfgs){
+    try{
+      const r=await fetch(HORDE+'generate/async',{method:'POST',headers:HH,body:JSON.stringify({prompt:p.slice(0,900),params:cfg.params,models:cfg.models,nsfw:false,censor_nsfw:true,r2:true,shared:false,slow_workers:true})});
+      if(!r.ok)continue;
+      const id=(await r.json()).id;if(!id)continue;
+      for(let i=0;i<150;i++){
+        await wait(2000);
+        const c=await fetch(HORDE+'generate/check/'+id);
+        if(!c.ok)continue;
+        const j=await c.json();
+        if(j.faulted)break;
+        if(j.done){
+          const s=await fetch(HORDE+'generate/status/'+id);
+          if(!s.ok)break;
+          const g=(await s.json()).generations?.[0];
+          if(g&&g.img&&!g.censored)return /^https?:/.test(g.img)?g.img:'data:image/webp;base64,'+g.img;
+          break;
+        }
+        setSt(j.queue_position>0?`В очереди: ${j.queue_position}, ожидание ~${j.wait_time||'?'} с`:`Рисую, ~${j.wait_time||'?'} с`);
+      }
+    }catch{}
+  }
   return null;
 }
 function imgCard(p){
   const d=document.createElement('div');d.className='fcard icard';
   d.innerHTML='<div class="iw"></div><div class="bts"><button class="dlb" disabled>Скачать фото</button><button class="sec rf" disabled>Обновить фото ↻</button></div>';
   const iw=d.querySelector('.iw'),dlb=d.querySelector('.dlb'),rf=d.querySelector('.rf');
-  let url='',seed=hash(p);
+  let url='';
   const useG=()=>!!D.s.gk&&curModel().p==='g';
   const load=async()=>{
-    iw.style.minHeight='';iw.innerHTML='<div>Рисую<span class="dots"></span></div>';dlb.disabled=rf.disabled=true;
+    iw.style.minHeight='';iw.innerHTML='<div><span class="st2">Рисую</span><span class="dots"></span></div>';dlb.disabled=rf.disabled=true;
+    const setSt=t=>{const s=iw.querySelector('.st2');if(s)s.textContent=t};
     url='';
     if(useG())url=await gemImg(p)||'';
-    if(!url)url=polUrl(p,seed);
+    if(!url)url=await hordeImg(p,setSt)||'';
+    if(!url){iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=load;return}
     const im=new Image();im.alt=p;
     im.onload=()=>{iw.innerHTML='';iw.style.minHeight='0';iw.appendChild(im);dlb.disabled=rf.disabled=false};
-    im.onerror=()=>{iw.innerHTML='<button>Не удалось создать картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=()=>{seed=Math.floor(Math.random()*1e6);load()}};
+    im.onerror=()=>{iw.innerHTML='<button>Не удалось загрузить картинку. Повторить</button>';rf.disabled=false;iw.firstChild.onclick=load};
     im.src=url;
   };
-  rf.onclick=()=>{seed=Math.floor(Math.random()*1e6);load()};
+  rf.onclick=load;
   dlb.onclick=async()=>{
     const t=dlb.textContent;dlb.disabled=true;dlb.textContent='Скачиваю…';
     try{
@@ -376,23 +408,58 @@ function slidesOf(c){
   });
 }
 async function buildPptx(f){
-  if(!window.PptxGenJS)throw new Error('PptxGenJS не загрузился — проверьте интернет');
-  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';
-  const A='4FB3B8',sl=slidesOf(f.c);
-  sl.forEach((x,i)=>{
-    const s=p.addSlide();s.background={color:'0A0A0A'};
-    s.addShape(p.ShapeType.rect,{x:0,y:0,w:0.25,h:7.5,fill:{color:A},line:{color:A}});
-    if(i===0&&!x.bullets.length){
-      s.addText(x.title,{x:0.9,y:2.4,w:11.5,h:1.8,fontSize:44,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle'});
-      s.addShape(p.ShapeType.rect,{x:0.9,y:4.3,w:2,h:0.08,fill:{color:A},line:{color:A}});
+  if(!window.JSZip)throw new Error('JSZip не загрузился — проверьте интернет');
+  const sl=slidesOf(f.c);if(!sl.length)sl.push({title:f.n.replace(/\.pptx$/i,''),bullets:[]});
+  const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const ex=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const GRP='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  const BG='<p:bg><p:bgPr><a:solidFill><a:srgbClr val="0A0A0A"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
+  const rect=(id,x,y,w,h,c)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${c}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ru-RU"/></a:p></p:txBody></p:sp>`;
+  const run=(t,sz,col,b)=>`<a:r><a:rPr lang="ru-RU" sz="${sz}" b="${b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr><a:t>${ex(t)}</a:t></a:r>`;
+  const tbox=(id,x,y,w,h,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+  const para=(t,sz,col,b,algn)=>`<a:p><a:pPr algn="${algn||'l'}"/>${run(t,sz,col,b)}</a:p>`;
+  const bul=t=>`<a:p><a:pPr marL="342900" indent="-342900"><a:spcAft><a:spcPts val="1000"/></a:spcAft><a:buClr><a:srgbClr val="4FB3B8"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/></a:pPr>${run(t,2200,'E8E8E8',0)}</a:p>`;
+  const slideXml=(x,i)=>{
+    const first=i===0&&!x.bullets.length;
+    let s=rect(2,0,0,228600,6858000,'4FB3B8');
+    if(first){
+      s+=tbox(3,731520,2103120,10728960,1463040,para(x.title,4400,'FFFFFF',1),'b');
+      s+=rect(4,822960,3703320,1828800,54864,'4FB3B8');
     }else{
-      s.addText(x.title,{x:0.8,y:0.45,w:11.7,h:1.1,fontSize:32,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle'});
-      s.addShape(p.ShapeType.rect,{x:0.8,y:1.65,w:1.6,h:0.06,fill:{color:A},line:{color:A}});
-      if(x.bullets.length)s.addText(x.bullets.map(b=>({text:b,options:{bullet:true,breakLine:true}})),{x:0.8,y:2,w:11.7,h:4.7,fontSize:22,color:'E8E8E8',fontFace:'Calibri',valign:'top',paraSpaceAfter:10});
+      s+=tbox(3,731520,365760,10728960,1097280,para(x.title,3200,'FFFFFF',1),'ctr');
+      s+=rect(4,822960,1508760,1463040,54864,'4FB3B8');
+      if(x.bullets.length)s+=tbox(5,731520,1783080,10728960,4389120,x.bullets.map(bul).join(''),'t');
     }
-    s.addText(String(i+1),{x:12.0,y:6.95,w:0.9,h:0.4,fontSize:12,color:'8E8E93',align:'right'});
+    s+=tbox(6,10881360,6309360,1005840,365760,para(String(i+1),1200,'8E8E93',0,'r'),'ctr');
+    return H+`<p:sld ${NS}><p:cSld>${BG}<p:spTree>${GRP}${s}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+  };
+  const fills='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+  const ln='<a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>';
+  const ef='<a:effectStyle><a:effectLst/></a:effectStyle>';
+  const clr=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
+  const font='<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
+  const theme=H+`<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="MP AI"><a:themeElements><a:clrScheme name="MP AI">${clr('dk1','000000')}${clr('lt1','FFFFFF')}${clr('dk2','1A1A1A')}${clr('lt2','E8E8E8')}${clr('accent1','4FB3B8')}${clr('accent2','8E8E93')}${clr('accent3','FFFFFF')}${clr('accent4','2A2A2A')}${clr('accent5','6FC7CB')}${clr('accent6','3A8A8E')}${clr('hlink','4FB3B8')}${clr('folHlink','8E8E93')}</a:clrScheme><a:fontScheme name="MP AI"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme><a:fmtScheme name="MP AI"><a:fillStyleLst>${fills}${fills}${fills}</a:fillStyleLst><a:lnStyleLst>${ln}${ln}${ln}</a:lnStyleLst><a:effectStyleLst>${ef}${ef}${ef}</a:effectStyleLst><a:bgFillStyleLst>${fills}${fills}${fills}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+  const master=H+`<p:sldMaster ${NS}><p:cSld>${BG}<p:spTree>${GRP}</p:spTree></p:cSld><p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="3200"/></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="2200"/></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`;
+  const layout=H+`<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>${GRP}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+  const rels=a=>H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+a.map(([id,t,g])=>`<Relationship Id="${id}" Type="${RT}${t}" Target="${g}"/>`).join('')+'</Relationships>';
+  const n=sl.length;
+  const z=new JSZip();
+  z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+sl.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('')+'</Types>');
+  z.file('_rels/.rels',rels([['rId1','officeDocument','ppt/presentation.xml']]));
+  z.file('ppt/presentation.xml',H+`<p:presentation ${NS}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${sl.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${i+3}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`);
+  z.file('ppt/_rels/presentation.xml.rels',rels([['rId1','slideMaster','slideMasters/slideMaster1.xml'],['rId2','theme','theme/theme1.xml'],...sl.map((_,i)=>['rId'+(i+3),'slide','slides/slide'+(i+1)+'.xml'])]));
+  z.file('ppt/theme/theme1.xml',theme);
+  z.file('ppt/slideMasters/slideMaster1.xml',master);
+  z.file('ppt/slideMasters/_rels/slideMaster1.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],['rId2','theme','../theme/theme1.xml']]));
+  z.file('ppt/slideLayouts/slideLayout1.xml',layout);
+  z.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels([['rId1','slideMaster','../slideMasters/slideMaster1.xml']]));
+  sl.forEach((x,i)=>{
+    z.file(`ppt/slides/slide${i+1}.xml`,slideXml(x,i));
+    z.file(`ppt/slides/_rels/slide${i+1}.xml.rels`,rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml']]));
   });
-  return await p.write({outputType:'blob'});
+  return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});
 }
 async function buildDocx(f){
   if(!window.docx)throw new Error('docx не загрузился — проверьте интернет');
@@ -733,20 +800,30 @@ window.addEventListener('drop',e=>{if(hasFiles(e))e.preventDefault()});
 
 /* голосовой ввод */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-if(!SR)$('#mic').style.display='none';
+const MIC_ERR={
+  'not-allowed':'Голосовой ввод недоступен в этом режиме окна, откройте в браузере и разрешите доступ к микрофону.',
+  'service-not-allowed':'Голосовой ввод недоступен в этом режиме окна, откройте в браузере.',
+  'audio-capture':'Микрофон не найден или занят другим приложением.',
+  'no-speech':'Речь не распознана, попробуйте ещё раз.',
+  'network':'Нет связи с сервисом распознавания речи, проверьте интернет.',
+  'language-not-supported':'Русский язык не поддерживается распознаванием на этом устройстве.'
+};
 $('#mic').onclick=()=>{
-  if(!SR)return;
-  if(rec){rec.stop();return}
+  if(!SR){warn('Голосовой ввод не поддерживается в этом браузере, откройте сайт в Chrome.');return}
+  if(rec){try{rec.stop()}catch{}return}
   const inp=$('#inp'),base=inp.value?inp.value.replace(/\s*$/,' '):'';
-  rec=new SR();rec.lang='ru-RU';rec.interimResults=true;rec.continuous=true;
-  rec.onresult=e=>{
-    let fin='',it='';
-    for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else it+=r[0].transcript}
-    inp.value=base+fin+it;inp.dispatchEvent(new Event('input'));
+  const r=new SR();rec=r;
+  r.lang='ru-RU';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onstart=()=>$('#mic').classList.add('rec');
+  r.onresult=e=>{
+    let s='';
+    for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;
+    inp.value=base+s;
+    inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,160)+'px';
   };
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')warn('Нет доступа к микрофону — разрешите его в настройках браузера.')};
-  rec.onend=()=>{rec=null;$('#mic').classList.remove('rec')};
-  try{rec.start();$('#mic').classList.add('rec')}catch{rec=null}
+  r.onerror=e=>{if(e.error!=='aborted')warn(MIC_ERR[e.error]||'Ошибка голосового ввода: '+e.error)};
+  r.onend=()=>{if(rec===r)rec=null;$('#mic').classList.remove('rec')};
+  try{r.start()}catch(e){rec=null;$('#mic').classList.remove('rec');warn('Не удалось запустить голосовой ввод, попробуйте ещё раз.')}
 };
 
 /* ===== запрос к модели ===== */
