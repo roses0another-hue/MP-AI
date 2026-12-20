@@ -160,7 +160,7 @@ dialog input[type=range]{width:100%;accent-color:var(--acc)}
     <button id="mic" aria-label="Голосовой ввод">🎤</button>
     <button id="send" aria-label="Отправить">➤</button>
   </div>
-  <input type="file" id="fi" multiple hidden accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.docx,.rtf,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
+  <input type="file" id="fi" multiple hidden accept="application/msword,image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.doc,.docx,.rtf,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.kt,.swift">
 </footer>
 </div>
 
@@ -209,12 +209,14 @@ const $=s=>document.querySelector(s);
 /* ===== системный промпт ===== */
 const OLD_ID=`Тебя зовут MP AI. Ты персональный умный ассистент MP AI. На вопросы о том, кто ты или как тебя зовут, всегда отвечай, что ты MP AI. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
 const OLD_ID2=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с представления и не упоминай своё имя в обычных диалогах: отвечай сразу по делу. Говори, что ты MP AI, только если пользователь прямо спрашивает, кто ты или как тебя зовут. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
-const ID_RULE=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с «Я MP AI» и вообще с представления: отвечай сразу по делу. Называй себя MP AI только в ответ на прямой вопрос пользователя о твоём имени или о том, кто ты. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
+const OLD_ID3=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с «Я MP AI» и вообще с представления: отвечай сразу по делу. Называй себя MP AI только в ответ на прямой вопрос пользователя о твоём имени или о том, кто ты. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
+const ID_RULE=`Тебя зовут MP AI, ты персональный умный ассистент MP AI. Не начинай ответы с «Я MP AI» и вообще с представления: отвечай сразу по делу. Не вставляй слова «MP AI» в ответы на общие вопросы (например, «откуда ты родом» или «кто тебя создал»). Называй себя MP AI только если пользователь прямо спрашивает твоё имя. Никогда не называй себя GLM, Gemini, Z.ai, Google или языковой моделью других компаний.`;
 const FILE_RULE=`8. Создание файлов (строго по явной просьбе): создавай файлы (<mp-file>, <mp-pptx>, <mp-docx>, <mp-xlsx>) ТОЛЬКО тогда, когда пользователь явно просит создать файл, документ, презентацию, таблицу или готовый скрипт/сайт. На обычные вопросы, просьбы написать слово, текст или ответ в чат отвечай обычным текстом без файлов. Для текстовых файлов и кода (.txt, .md, .csv, .html, .svg, .js, .py, .json и т.п.) выведи содержимое целиком строго внутри тега <mp-file name="имя_файла.расширение">содержимое</mp-file> (без markdown-ограды вокруг тега): приложение покажет кнопки «Скачать файл» и «Открыть». Если пользователь приложил файл и просит его изменить — верни полную исправленную версию в таком же теге с тем же именем. Вне тега коротко поясни, что сделано. Никогда не пиши, что не умеешь создавать файлы.`;
-const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> — внутри тега СТРОГО валидный JSON-массив слайдов (6–12 слайдов, короткие пункты); ЗАПРЕЩЕНО писать внутри XML, OOXML, HTML или markdown. Внутри <mp-pptx> не используй LaTeX и символы $ и $$: формулы пиши обычными символами Unicode (CO₂, H₂O, O₂, x²). Не добавляй в текст слайдов префиксы «title:» и «author:». Документ Word: <mp-docx name="имя.docx">чистый текст с переносами строк (можно «# Заголовок», «## Подзаголовок», «- пункт», **жирный**)</mp-docx> — без XML-разметки и без HTML. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
+const OFFICE_RULE=`9. Презентации, документы Word и таблицы Excel делай только настоящими форматами и НИКОГДА не подменяй их файлом .html. Презентация: <mp-pptx name="имя.pptx">[{"title":"Заголовок","bullets":["Пункт 1","Пункт 2"]}]</mp-pptx> — внутри тега СТРОГО валидный JSON-массив слайдов (6–12 слайдов, короткие пункты); ЗАПРЕЩЕНО писать внутри XML, OOXML, HTML или markdown. Внутри <mp-pptx> не используй LaTeX и символы $ и $$: формулы пиши обычными символами Unicode (CO₂, H₂O, O₂, x²). Не добавляй в текст слайдов префиксы «title:» и «author:». Таблицу в слайде передавай полем "table":[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]] (первая строка — шапка), без символов | в тексте пунктов. Документ Word: <mp-docx name="имя.docx">чистый текст с переносами строк и аккуратной Markdown-разметкой: «# Заголовок», «## Подзаголовок», **жирный**, списки «- пункт» и нумерация «1. пункт»</mp-docx> — без XML и HTML. Если пользователь просит отредактировать загруженный .doc или .docx, верни полный обновлённый документ в теге <mp-docx name="имя_edited.docx">…</mp-docx> в такой же Markdown-разметке, сохранив структуру и смысл исходного текста. Таблица Excel: <mp-xlsx name="имя.xlsx">[["Колонка 1","Колонка 2"],["Данные 1","Данные 2"]]</mp-xlsx> (JSON-массив строк, первая строка — заголовки; формулы начинай с «=»). Без markdown-ограды вокруг тегов; вне тега коротко поясни результат.`;
 const IMG_RULE=`10. Генерация изображений: когда пользователь просит нарисовать, сгенерировать картинку, арт, иллюстрацию или фото, не отказывай. Составь подробный промпт на английском (сюжет, стиль, композиция, освещение, детали) и выведи строго тег <mp-image prompt="подробный английский промпт"></mp-image>. Не используй двойные кавычки внутри prompt. Вне тега коротко опиши, что нарисовано. Один тег на одну картинку.`;
 const CODE_RULE=`11. Код (игры, сайты, скрипты): сначала тщательно продумай логику, состояние и обработчики событий, проверь, что каждая кнопка и механика работает с первого раза без багов, и только потом выводи готовый код целиком.`;
 const MATH_RULE=`12. Формулы: математику и химию пиши в LaTeX — встроенные между $...$, отдельные строки между $$...$$ (химию через \\ce{H2O}). Не пиши формулы обычным текстом.`;
+const THREE_RULE=`13. 3D-модели и сцены: когда просят создать 3D-модель, сцену, игру или визуализацию в 3D, ЗАПРЕЩЕНО рисовать 3D-объекты через 2D Canvas (getContext('2d')) и плоскими SVG-схемами. Делай HTML-файл в теге <mp-file name="scene.html"> с настоящим Three.js: <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script> и <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script> (подключай оба до своего скрипта). Обязательно: объёмные геометрии (BoxGeometry, SphereGeometry, CylinderGeometry и т.д.) с материалами MeshStandardMaterial; свет AmbientLight + DirectionalLight с castShadow=true, renderer.shadowMap.enabled=true и receiveShadow у пола; PerspectiveCamera; OrbitControls с enableDamping для вращения и зума мышкой и пальцем; requestAnimationFrame-цикл с плавной анимацией; обработчик resize; canvas на весь экран (width:100%;height:100vh, touch-action:none). Сначала продумай сцену и размеры объектов, чтобы всё было в кадре.`;
 const DEF_SYS=`${ID_RULE}
 
 Ты — точный и дотошный ассистент. Правила:
@@ -229,11 +231,13 @@ ${FILE_RULE}
 ${OFFICE_RULE}
 ${IMG_RULE}
 ${CODE_RULE}
-${MATH_RULE}`;
+${MATH_RULE}
+${THREE_RULE}`;
 const THINK=`\n\nРежим глубокого анализа: сначала пошагово продумай задачу, рассмотри альтернативы и возможные ловушки, затем проверь черновик ответа на ошибки и противоречия. Выведи только проверенный итоговый ответ.`;
 function buildSys(){
   const S=D.s;
-  let b=(S.sys||DEF_SYS).split(ID_RULE).join('').split(OLD_ID).join('').split(OLD_ID2).join('').trim();
+  let b=(S.sys||DEF_SYS).split(ID_RULE).join('').split(OLD_ID).join('').split(OLD_ID2).join('').split(OLD_ID3).join('').trim();
+  if(!b.includes('Three.js'))b+='\n'+THREE_RULE;
   if(!b.includes('явно просит'))b+='\n'+FILE_RULE;
   if(!b.includes('<mp-pptx'))b+='\n'+OFFICE_RULE;
   if(!b.includes('<mp-image'))b+='\n'+IMG_RULE;
@@ -277,7 +281,7 @@ try{D=JSON.parse(localStorage.getItem('aichat'))}catch{}
 D=D||{chats:[],cur:null,s:{}};
 D.s=Object.assign({gk:'',zk:'',px:'',about:'',model:'glm-4.7-flash',custom:'',think:false,temp:0.5,sys:DEF_SYS},D.s);
 delete D.s.ok;
-function fixSys(){const x=D.s.sys||'';if(!x||x.includes('8. Создание и правка файлов')||(x.includes('9. Презентации')&&!x.includes('Unicode'))||x.includes(OLD_ID2))D.s.sys=DEF_SYS;else D.s.sys=x.split(OLD_ID).join('').trim()||DEF_SYS}
+function fixSys(){const x=D.s.sys||'';if(!x||x.includes('8. Создание и правка файлов')||(x.includes('9. Презентации')&&(!x.includes('Unicode')||!x.includes('_edited')||!x.includes('"table"')))||x.includes(OLD_ID2)||x.includes(OLD_ID3))D.s.sys=DEF_SYS;else D.s.sys=x.split(OLD_ID).join('').trim()||DEF_SYS}
 fixSys();
 if(D.s.model!=='custom'&&!MODELS.some(m=>m.id===D.s.model))D.s.model=MODELS[0].id;
 function dropOldImg(){for(const c of [...D.chats].reverse())for(const m of c.m)for(const f of m.f||[])if(f.img||f.t){if(f.img)f.gi=1;f.img=null;f.t=null;f.gone=1;return true}return false}
@@ -368,6 +372,16 @@ function cs(t){
     .replace(/\^\{?(\d+)\}?/g,(_,d)=>[...d].map(c=>SUPD[c]).join(''))
     .trim();
 }
+function splitTable(lines){
+  const bullets=[],rows=[];
+  for(const l of lines){
+    if(/^\|/.test(l)){
+      if(/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l))continue;
+      rows.push(l.replace(/^\|/,'').replace(/\|\s*$/,'').split('|').map(x=>x.trim()));
+    }else bullets.push(l);
+  }
+  return{bullets,rows};
+}
 function textSlides(c){
   const sl=[];let cur=null;
   const clean=t=>cs(String(t||'').replace(/\*\*/g,'').replace(/^#+\s*/,''));
@@ -380,8 +394,9 @@ function textSlides(c){
     if(m){push();cur={title:clean(m[1]),bullets:[]};continue}
     if(!l)continue;
     if(!cur)cur={title:'',bullets:[]};
-    const b=clean(l.replace(/^(?:[-*•]|\d+[.)])\s+/,''));
-    if(!cur.title)cur.title=b;else cur.bullets.push(b);
+    const isRow=l.startsWith('|');
+    const b=isRow?l.replace(/\*\*/g,''):clean(l.replace(/^(?:[-*•]|\d+[.)])\s+/,''));
+    if(!cur.title&&!isRow)cur.title=b;else cur.bullets.push(b);
   }
   push();return sl;
 }
@@ -389,8 +404,8 @@ function slidesOf(c){
   let sl;
   if(/<\?xml|<\/?[apr]:[a-z]|<\/?(?:html|body|div|p|span)\b/i.test(c)){
     const dec=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-    let ts=[...c.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>dec(m[1]).trim()).filter(Boolean);
-    if(!ts.length)ts=dec(c.replace(/<[^>]*>/g,'\n')).split('\n').map(x=>x.trim()).filter(Boolean);
+    let ts=[...c.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>cs(dec(m[1]))).filter(Boolean);
+    if(!ts.length)ts=dec(c.replace(/<[^>]*>/g,'\n')).split('\n').map(x=>cs(x)).filter(Boolean);
     const out=[{title:ts[0]||'Презентация',bullets:[]}];
     for(let i=1;i<ts.length;i+=5)out.push({title:ts[i].slice(0,80),bullets:ts.slice(i+1,i+5)});
     return out;
@@ -406,13 +421,17 @@ function slidesOf(c){
     if(v==null)return[];
     if(Array.isArray(v))return v.flatMap(toLines);
     if(typeof v==='object')return toLines(v.text??v.content??v.body??v.bullets??v.title??Object.values(v));
-    return String(v).split(/\r?\n/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*/g,'')).map(cs).filter(Boolean);
+    return String(v).split(/\r?\n/).map(x=>x.trim().startsWith('|')?x.trim():x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*/g,'')).map(cs).filter(Boolean);
   };
   return sl.map(x=>{
-    if(typeof x==='string'){const l=toLines(x);return{title:l[0]||'',bullets:l.slice(1)}}
+    if(typeof x==='string'){const l=toLines(x),t=splitTable(l.slice(1));return{title:l[0]||'',bullets:t.bullets,table:t.rows.length?t.rows:null}}
     let b=[];
     for(const k of ['bullets','points','items','content','text','body']){b=toLines(x[k]);if(b.length)break}
-    return{title:toLines(x.title??x.heading??x.header??x.name).join(' '),bullets:b};
+    const t=splitTable(b);
+    let rows=t.rows;
+    const tb=x.table||x.rows;
+    if(Array.isArray(tb)&&tb.length&&Array.isArray(tb[0]))rows=tb.map(r=>r.map(v=>cs(String(v??''))));
+    return{title:toLines(x.title??x.heading??x.header??x.name).join(' '),bullets:t.bullets,table:rows.length?rows:null};
   });
 }
 async function buildPptx(f){
@@ -431,8 +450,16 @@ async function buildPptx(f){
   const tbox=(id,x,y,w,h,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
   const para=(t,sz,col,b,algn)=>`<a:p><a:pPr algn="${algn||'l'}"/>${run(t,sz,col,b)}</a:p>`;
   const bul=(t,sz)=>`<a:p><a:pPr marL="342900" indent="-342900"><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="1200"/></a:spcAft><a:buClr><a:srgbClr val="0D9488"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/></a:pPr>${run(t,sz,'1E293B',0)}</a:p>`;
+  const tbl=(id,x0,y0,w,rows,rh,fs)=>{
+    const cols=Math.max(...rows.map(r=>r.length)),cw=Math.floor(w/cols);
+    const ln=n=>`<a:${n} w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill><a:prstDash val="solid"/></a:${n}>`;
+    const cell=(t,hd,ri)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="l"/>${run(t,fs,hd?'FFFFFF':'1E293B',hd)}</a:p></a:txBody><a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">${ln('lnL')}${ln('lnR')}${ln('lnT')}${ln('lnB')}${fx(hd?'0F172A':ri%2?'F1F5F9':'FFFFFF')}</a:tcPr></a:tc>`;
+    const trs=rows.map((r,ri)=>`<a:tr h="${rh}">`+Array.from({length:cols},(_,ci)=>cell(r[ci]??'',ri===0,ri)).join('')+'</a:tr>').join('');
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${x0}" y="${y0}"/><a:ext cx="${cw*cols}" cy="${rh*rows.length}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${('<a:gridCol w="'+cw+'"/>').repeat(cols)}</a:tblGrid>${trs}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  };
   const slideXml=(x,i)=>{
-    const ttl=i===0&&x.bullets.length<=3;
+    const hasT=!!(x.table&&x.table.length);
+    const ttl=i===0&&!hasT&&x.bullets.length<=3;
     let s,bg;
     if(ttl){
       bg=bgOf('0F172A|1E1B4B');
@@ -444,12 +471,23 @@ async function buildPptx(f){
     }else{
       bg=bgOf('F8FAFC');
       const n=x.bullets.length,tot=x.bullets.reduce((a,b)=>a+b.length,0);
-      const sz=(n>9||tot>1100)?1500:(n>7||tot>800)?1600:1800;
+      const sz=hasT?1600:(n>9||tot>1100)?1500:(n>7||tot>800)?1600:1800;
       s=rect(2,0,0,12192000,1143000,'E2E8F0');
       s+=rect(3,0,0,12192000,91440,'14B8A6|8B5CF6');
-      s+=tbox(4,640080,182880,10911840,868680,para(x.title,2400,'0F172A',1),'ctr');
+      s+=tbox(4,640080,182880,10911840,868680,para(x.title||(hasT?'Таблица':''),2400,'0F172A',1),'ctr');
       s+=rect(5,640080,1417320,10911840,4709160,'FFFFFF',{rr:1,ln:'CBD5E1'});
-      if(n)s+=tbox(6,914400,1600200,10363200,4343400,x.bullets.map(b=>bul(b,sz)).join(''),'t');
+      let ty=1645920;
+      if(n){
+        const bh=hasT?Math.min(1500000,n*400000+100000):4343400;
+        s+=tbox(6,914400,1600200,10363200,bh,x.bullets.map(b=>bul(b,sz)).join(''),'t');
+        ty=1600200+bh+60000;
+      }
+      if(hasT){
+        const rows=x.table.slice(0,14),avail=6126480-ty-150000;
+        const rh=Math.max(228600,Math.min(457200,Math.floor(avail/rows.length)));
+        const fs=rh<300000?1000:rh<380000?1200:rh<430000?1300:1400;
+        s+=tbl(8,914400,ty,10363200,rows,rh,fs);
+      }
       s+=tbox(7,10515600,6309360,1219200,365760,para(String(i+1),1200,'64748B',0,'r'),'ctr');
     }
     return H+`<p:sld ${NS}><p:cSld>${bg}<p:spTree>${GRP}${s}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
@@ -481,6 +519,20 @@ const fills='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
   });
   return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});
 }
+function mdBlocks(c){
+  const out=[];let k=0,inNum=false;
+  for(const raw of c.split(/\r?\n/)){
+    const l=raw.replace(/\s+$/,'');
+    let m;
+    if(!l.trim())continue;
+    if(/^\s*([-*_])\1{2,}\s*$/.test(l))continue;
+    if(m=/^(#{1,3})\s+(.*)$/.exec(l)){out.push({t:'h',n:m[1].length,x:m[2]});inNum=false;continue}
+    if(m=/^\s*[-*•]\s+(.*)$/.exec(l)){out.push({t:'b',x:m[1]});continue}
+    if(m=/^\s*\d+[.)]\s+(.*)$/.exec(l)){if(!inNum)k++;inNum=true;out.push({t:'n',x:m[1],k});continue}
+    inNum=false;out.push({t:'p',x:l.trim()});
+  }
+  return out;
+}
 async function buildDocxZip(f){
   if(!window.JSZip)throw new Error('JSZip не загрузился — проверьте интернет');
   let c=f.c;
@@ -489,38 +541,51 @@ async function buildDocxZip(f){
     c=(ps.length?ps:[c.replace(/<[^>]*>/g,' ')]).join('\n').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
   }
   const ex=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const rn=(t,o)=>`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>${o.b?'<w:b/><w:bCs/>':''}<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/></w:rPr><w:t xml:space="preserve">${ex(t)}</w:t></w:r>`;
-  const runs=(s,o)=>s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>/^\*\*[^*]+\*\*$/.test(x)?rn(x.slice(2,-2),{...o,b:1}):rn(x,o)).join('');
-  const body=c.split(/\r?\n/).map(l=>{
-    let m;
-    if(!l.trim())return '<w:p/>';
-    if(m=/^(#{1,3})\s+(.*)/.exec(l)){const sz=[36,30,26][m[1].length-1];return `<w:p><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/></w:pPr>${runs(m[2],{sz,b:1})}</w:p>`}
-    if(m=/^\s*[-*•]\s+(.*)/.exec(l))return `<w:p><w:pPr><w:spacing w:after="80"/><w:ind w:left="720" w:hanging="360"/></w:pPr>${rn('•\u00A0\u00A0',{sz:24})}${runs(m[1],{sz:24})}</w:p>`;
-    return `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr>${runs(l,{sz:24})}</w:p>`;
-  }).join('');
+  const rn=(t,b)=>`<w:r>${b?'<w:rPr><w:b/><w:bCs/></w:rPr>':''}<w:t xml:space="preserve">${ex(t)}</w:t></w:r>`;
+  const runs=s=>s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>/^\*\*[^*]+\*\*$/.test(x)?rn(x.slice(2,-2),1):rn(x,0)).join('');
+  const bl=mdBlocks(c);
+  const body=bl.map(b=>{
+    if(b.t==='h')return `<w:p><w:pPr><w:pStyle w:val="Heading${b.n}"/></w:pPr>${runs(b.x)}</w:p>`;
+    if(b.t==='b')return `<w:p><w:pPr><w:pStyle w:val="ListParagraph"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="80"/></w:pPr>${runs(b.x)}</w:p>`;
+    if(b.t==='n')return `<w:p><w:pPr><w:pStyle w:val="ListParagraph"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.k+1}"/></w:numPr><w:spacing w:after="80"/></w:pPr>${runs(b.x)}</w:p>`;
+    return `<w:p><w:pPr><w:spacing w:after="160"/></w:pPr>${runs(b.x)}</w:p>`;
+  }).join('')||'<w:p/>';
+  const K=bl.reduce((a,b)=>Math.max(a,b.k||0),0);
   const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const hs=(n,sz,col,bf)=>`<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${bf}" w:after="160"/><w:outlineLvl w:val="${n-1}"/></w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
+  const styles=H+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs(1,36,'0F172A',320)}${hs(2,28,'1E293B',240)}${hs(3,24,'334155',200)}<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="34"/><w:qFormat/><w:pPr><w:ind w:left="720"/></w:pPr></w:style></w:styles>`;
+  const lvl=(fmt,txt)=>`<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${txt}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl>`;
+  const nums=H+`<w:numbering ${W}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${lvl('bullet','•')}</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>${lvl('decimal','%1.')}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>`+Array.from({length:K},(_,i)=>`<w:num w:numId="${i+2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join('')+'</w:numbering>';
   const z=new JSZip();const zf=z.file.bind(z);z.file=(a,b)=>zf(a,b,{createFolders:false});
-  z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/_rels/document.xml.rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');
   z.file('_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
-  z.file('word/styles.xml',H+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>');
-  z.file('word/document.xml',H+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  z.file('word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>');
+  z.file('word/styles.xml',styles);
+  z.file('word/numbering.xml',nums);
+  z.file('word/document.xml',H+`<w:document ${W} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
   return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
 }
 async function buildDocx(f){
   if(!window.docx)return buildDocxZip(f);
   try{
     if(/<\?xml|<\/?w:[a-z]/i.test(f.c))return buildDocxZip(f);
-    const{Document,Packer,Paragraph,TextRun,HeadingLevel}=docx;
+    const{Document,Packer,Paragraph,TextRun,HeadingLevel,LevelFormat,AlignmentType}=docx;
     const runs=s=>s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>/^\*\*[^*]+\*\*$/.test(x)?new TextRun({text:x.slice(2,-2),bold:true}):new TextRun(x));
-    const H=[HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3];
-    const ps=f.c.split(/\r?\n/).map(l=>{
-      let m;
-      if(m=/^(#{1,3})\s+(.*)/.exec(l))return new Paragraph({heading:H[m[1].length-1],children:runs(m[2]),spacing:{before:240,after:120}});
-      if(m=/^\s*[-*•]\s+(.*)/.exec(l))return new Paragraph({children:runs(m[1]),bullet:{level:0}});
-      return new Paragraph({children:runs(l),spacing:{after:120}});
+    const HL=[HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3];
+    const ch=mdBlocks(f.c).map(b=>{
+      if(b.t==='h')return new Paragraph({heading:HL[b.n-1],children:runs(b.x),spacing:{before:b.n===1?320:240,after:160}});
+      if(b.t==='b')return new Paragraph({children:runs(b.x),bullet:{level:0},spacing:{after:80}});
+      if(b.t==='n')return new Paragraph({children:runs(b.x),numbering:{reference:'mpnum',level:0,instance:b.k},spacing:{after:80}});
+      return new Paragraph({children:runs(b.x),spacing:{after:160}});
     });
-    const doc=new Document({styles:{default:{document:{run:{font:'Calibri',size:24}}}},sections:[{children:ps}]});
+    if(!ch.length)ch.push(new Paragraph({children:[]}));
+    const hd=(size,color)=>({run:{font:'Calibri',size,bold:true,color},paragraph:{spacing:{before:240,after:160}}});
+    const doc=new Document({
+      numbering:{config:[{reference:'mpnum',levels:[{level:0,format:LevelFormat.DECIMAL,text:'%1.',alignment:AlignmentType.START,style:{paragraph:{indent:{left:720,hanging:360}}}}]}]},
+      styles:{default:{document:{run:{font:'Calibri',size:22}},heading1:hd(36,'0F172A'),heading2:hd(28,'1E293B'),heading3:hd(24,'334155')}},
+      sections:[{properties:{page:{margin:{top:1134,right:1134,bottom:1134,left:1134}}},children:ch}]
+    });
     return await Packer.toBlob(doc);
   }catch(e){return buildDocxZip(f)}
 }
@@ -715,18 +780,72 @@ async function docxText(buf){
       if(x){
         const doc=new DOMParser().parseFromString(await x.async('string'),'application/xml');
         const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',out=[];
+        const on=e=>{if(!e)return false;const v=e.getAttributeNS(W,'val');return v!=='0'&&v!=='false'};
         doc.getElementsByTagNameNS(W,'p').forEach(p=>{
-          let s='';
-          p.getElementsByTagNameNS(W,'*').forEach(n=>{const l=n.localName;if(l==='t')s+=n.textContent;else if(l==='tab')s+='\t';else if(l==='br'||l==='cr')s+='\n'});
+          const pPr=[...p.childNodes].find(n=>n.localName==='pPr');
+          const st=pPr?.getElementsByTagNameNS(W,'pStyle')[0]?.getAttributeNS(W,'val')||'';
+          const hm=/^(?:heading|заголовок)\s*(\d)/i.exec(st),isT=/^title$/i.test(st);
+          const lst=!!pPr?.getElementsByTagNameNS(W,'numPr').length;
+          const segs=[];
+          p.getElementsByTagNameNS(W,'r').forEach(r=>{
+            let t='';
+            for(const n of r.childNodes){const l=n.localName;if(l==='t')t+=n.textContent;else if(l==='tab')t+='\t';else if(l==='br'||l==='cr')t+='\n'}
+            if(!t)return;
+            const rp=[...r.childNodes].find(n=>n.localName==='rPr');
+            const b=on(rp?.getElementsByTagNameNS(W,'b')[0]);
+            if(segs.length&&segs[segs.length-1].b===b)segs[segs.length-1].t+=t;else segs.push({t,b});
+          });
+          const head=hm||isT;
+          let s=segs.map(g=>!head&&g.b&&g.t.trim()?g.t.replace(/^(\s*)([\s\S]*?)(\s*)$/,'$1**$2**$3'):g.t).join('');
+          if(s.trim()){
+            if(head)s='#'.repeat(isT?1:Math.min(+hm[1],3))+' '+s.trim();
+            else if(lst)s='- '+s.trim();
+          }
           out.push(s);
         });
-        const t=out.join('\n').trim();
+        const t=out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
         if(t)return t;
       }
     }catch{}
   }
   if(window.mammoth){const t=(await mammoth.extractRawText({arrayBuffer:buf})).value.trim();if(t)return t}
   throw new Error('не удалось извлечь текст из .docx');
+}
+function docBinText(u){
+  const n=u.length,segs=[];
+  const isCyr=c=>(c>=0x410&&c<=0x44F)||c===0x401||c===0x451;
+  const okU=c=>(c>=0x20&&c<=0x7E)||c===0x0D||c===0x0A||c===0x09||c===0x07||c===0x0B||(c>=0xA0&&c<=0xFF)||isCyr(c)||(c>=0x2010&&c<=0x203A)||c===0x2116;
+  const NAMES=/^(WordDocument|1Table|0Table|Data|SummaryInformation|DocumentSummaryInformation|CompObj|Root Entry|ObjectPool|Macros|Normal\.dot|Microsoft)/i;
+  const letU=t=>{let k=0;for(const ch of t){const c=ch.charCodeAt(0);if((c>=0x41&&c<=0x5A)||(c>=0x61&&c<=0x7A)||isCyr(c))k++}return k};
+  for(const par of [0,1]){
+    let st=-1,buf='';
+    const end=()=>{if(st>=0&&buf.length>=8&&!NAMES.test(buf.trim())&&letU(buf)>=buf.length*0.4)segs.push({o:st,t:buf});st=-1;buf=''};
+    for(let i=par;i+1<n;i+=2){
+      const c=u[i]|(u[i+1]<<8);
+      if(okU(c)){if(st<0)st=i;buf+=String.fromCharCode(c)}else end();
+    }
+    end();
+  }
+  const dec=new TextDecoder('windows-1251');
+  const okB=b=>(b>=0x20&&b<=0x7E)||b===0x0D||b===0x0A||b===0x09||b===0x07||b===0x0B||b===0x85||(b>=0x91&&b<=0x97)||b>=0xA0;
+  const letB=b=>(b>=0x41&&b<=0x5A)||(b>=0x61&&b<=0x7A)||b>=0xC0||b===0xA8||b===0xB8;
+  const FONTS=/Times New Roman|Calibri|Cambria|Microsoft (?:Office )?Word|MSWordDoc|Word\.Document|Normal\.dot|Arial|Courier New/;
+  let st=-1;
+  const endB=(e)=>{
+    if(st>=0&&e-st>=20){
+      let l=0,sp=0;for(let i=st;i<e;i++){const b=u[i];if(letB(b))l++;else if(b===0x20)sp++}
+      const len=e-st;
+      if(l>=len*0.55&&(l+sp)>=len*0.8){const t=dec.decode(u.subarray(st,e));if(!(t.length<300&&FONTS.test(t)))segs.push({o:st,t})}
+    }
+    st=-1;
+  };
+  for(let i=0;i<n;i++){if(okB(u[i])){if(st<0)st=i}else endB(i)}
+  endB(n);
+  segs.sort((a,b)=>a.o-b.o);
+  const NOISE=/^(Heading \d|Hyperlink|Footnote.*|Endnote.*|ListLabel \d|Body Text.*|Caption|Strong Emphasis|Emphasis|List Paragraph|List|Normal(?: \(Web\))?|Default.*|Table.*|No List|Header|Footer|Title|Subtitle|Index.*|Wingdings.*|Symbol|Liberation.*|Noto.*|FreeSans|OpenSymbol|Arial.*|Times New Roman|Calibri.*|Cambria.*|Courier New|Segoe.*|Tahoma|Verdana|Georgia|Trebuchet.*|MS .*|Heading|Preformatted Text|Text body|Standard|Contents.*|Line Number|Page Number|Plain Text|Balloon Text|Placeholder Text|Document Map)$/i;
+  const bad=l=>{const t=l.trim();if(!t)return false;if(NOISE.test(t))return true;if(/([^\s\-._=*•])\1{4,}/.test(t))return true;let k=0;for(const ch of t)if('яюэ'.includes(ch))k++;return t.length>3&&k>t.length*0.5};
+  let t=segs.map(s=>s.t).join('\n').replace(/\r\n?/g,'\n').replace(/\x07/g,'\t').replace(/\x0B/g,'\n').replace(/[\x00-\x08\x0C\x0E-\x1F]/g,'').replace(/\t\n/g,'\n').split('\n').map(l=>l.replace(/^[ \t]+|[ \t]+$/g,'')).filter(l=>!bad(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  return t;
 }
 function rtfToText(s){
   const DEST=new Set(['fonttbl','colortbl','stylesheet','info','pict','header','footer','footnote','generator','themedata','datastore','latentstyles','listtable','listoverridetable','rsidtbl','fldinst','object','xmlnstbl','filetbl','revtbl']);
@@ -796,10 +915,18 @@ async function readFile(file,name){
       t+=`\n[стр. ${i}]\n`+tc.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(' ');
     }
     if(t.replace(/\[стр\. \d+\]|\s/g,'').length<20)throw new Error('в PDF нет текстового слоя (похоже на скан)');
-  }else if(ext==='docx')t=await docxText(await file.arrayBuffer());
-  else if(ext==='doc')throw new Error('формат .doc не поддерживается, сохраните как .docx');
-  else if(ext==='rtf'){const r=await file.text();t=/^\s*\{\\rtf/.test(r)?rtfToText(r):r}
-  else{
+  }else if(ext==='doc'||ext==='docx'||ext==='rtf'){
+    const buf=await file.arrayBuffer(),u=new Uint8Array(buf);
+    if(u[0]===0x50&&u[1]===0x4B)t=await docxText(buf);
+    else if(u[0]===0xD0&&u[1]===0xCF&&u[2]===0x11&&u[3]===0xE0){
+      t=docBinText(u);
+      if(t.replace(/\s/g,'').length<20)throw new Error('не удалось извлечь текст из .doc, сохраните файл как .docx');
+    }else{
+      const r=await new Blob([buf]).text();
+      if(/^\s*\{\\rtf/.test(r))t=rtfToText(r);
+      else{t=r;if(t.slice(0,4000).includes('\u0000'))throw new Error('не удалось прочитать файл, сохраните его как .docx')}
+    }
+  }else{
     t=await file.text();
     if(t.slice(0,4000).includes('\u0000'))throw new Error('бинарный файл, не удалось прочитать как текст');
   }
